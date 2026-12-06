@@ -68,7 +68,6 @@
     "LICENSE"
   ],
   "overrides": {
-    "glob@^7": "^14.0.6",
     "minimatch@^9": "^11.0.1",
     "brace-expansion@^1": "^1.1.21",
     "brace-expansion@^2": "^2.1.7",
