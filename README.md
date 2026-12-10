@@ -76,7 +76,7 @@ These handle CLI, parallelism and file I/O in the Rust CLI and do not generate k
 
 - **It has not had an independent security audit.** The `security/` folder holds the author's own review notes and checklists. Read the code before trusting it with real funds.
 - **The MCP server returns secret keys to the AI assistant.** `generate_keypair`, `generate_vanity` and `restore_keypair` put the secret key in the tool result, so it enters the assistant's conversation. Use throwaway keys with it.
-- **`offline.html` is not self-contained.** The standalone page at the repository root loads `@solana/web3.js` from `unpkg.com` (no integrity hash), so it needs the network on first load and trusts that CDN. Save the library locally or use the Rust CLI for air-gapped use.
+- **`offline.html` is a download-and-open-locally page, not a hosted one.** It is not published on the website. It loads only the files next to it (`offline-base58.js` and `vendor/`, which holds `@solana/web3.js` 1.98.0 and `tweetnacl` 1.0.3 exactly as published on npm, with checksums in `vendor/README.md`) and makes no network request. To use it, clone or download the repository, keep those files together, disconnect from the internet and open `offline.html` from disk. For air-gapped key generation the Rust CLI is still the better choice.
 - **JavaScript cannot reliably wipe memory.** The TypeScript and MCP code overwrite key buffers on a best-effort basis. Only the Rust CLI uses the `zeroize` crate.
 
 ### Security Best Practices

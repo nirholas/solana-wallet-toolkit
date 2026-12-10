@@ -12,7 +12,7 @@ Solana Wallet Toolkit generates Solana keypairs and vanity addresses, signs and 
 | `website/` | Next.js static export for https://solana-wallet-toolkit.modelcontextprotocol.name |
 | `scripts/`, `tools/` | Shell wrappers around `solana-keygen`, keypair verification |
 | `tests/`, `docs/run-all-tests.sh` | Shell, integration, fuzz and stress tests and the runner |
-| `offline.html` | Standalone single-file page. It loads @solana/web3.js from unpkg without an integrity hash, so it is not offline-capable as shipped |
+| `offline.html` | Download-and-open-locally page (not part of the website build). Loads only `offline-base58.js` and `vendor/` (vendored @solana/web3.js 1.98.0 and tweetnacl 1.0.3, checksums in `vendor/README.md`). Never add a remote script, stylesheet or font: `tests/cli/test_html_no_remote_resources.sh` fails on it |
 
 ## Build, test and lint
 
@@ -35,6 +35,9 @@ cd website && npm install && npx next build
 make lint        # shellcheck
 make test        # lint plus the shell test suites
 ./docs/run-all-tests.sh
+
+# Repository checks (need only bash, perl and node, no installs)
+for t in tests/cli/test_run_all_tests_root.sh tests/cli/test_html_no_remote_resources.sh tests/cli/test_offline_page_runtime.sh; do bash "$t"; done
 ```
 
 ## Rules for this repository
