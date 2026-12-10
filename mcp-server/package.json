@@ -1,10 +1,10 @@
 {
   "name": "solana-wallet-toolkit-mcp",
-  "version": "0.1.0",
-  "description": "Model Context Protocol server exposing Solana keypair, vanity address, signing and verification tools",
+  "version": "0.1.1",
+  "mcpName": "io.github.nirholas/solana-wallet-toolkit",
+  "description": "MCP server that gives AI assistants local Solana tools: generate keypairs and vanity addresses, sign and verify messages, validate addresses. No network calls.",
   "type": "module",
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "bin": {
     "solana-wallet-toolkit-mcp": "./dist/index.js"
   },
@@ -13,20 +13,32 @@
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "test": "npm run build && node --test",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "solana",
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "wallet",
-    "vanity",
-    "keypair"
+    "vanity-address",
+    "keypair",
+    "ed25519",
+    "sign-message",
+    "verify-signature",
+    "base58",
+    "web3",
+    "claude",
+    "ai-agents"
   ],
-  "license": "SEE LICENSE IN ../LICENSE",
+  "author": "nich (https://github.com/nirholas)",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nirholas/solana-wallet-toolkit"
+    "url": "git+https://github.com/nirholas/solana-wallet-toolkit.git",
+    "directory": "mcp-server"
   },
   "bugs": {
     "url": "https://github.com/nirholas/solana-wallet-toolkit/issues"
@@ -46,12 +58,14 @@
     "typescript": "^5.4.0"
   },
   "files": [
-    "dist",
-    "README.md"
+    "dist/**/*.js",
+    "README.md",
+    "LICENSE"
   ],
   "overrides": {
     "proxy-addr@^2": "^2.0.8",
     "uuid@^8": "^11.1.1",
     "jayson@^4": "^5.0.0"
-  }
+  },
+  "homepage": "https://github.com/nirholas/solana-wallet-toolkit/tree/main/mcp-server#readme"
 }

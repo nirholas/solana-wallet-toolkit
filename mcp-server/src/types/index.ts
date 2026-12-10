@@ -1,8 +1,5 @@
 import { z } from 'zod';
 
-// MCP Protocol Version
-export const MCP_VERSION = '2024-11-05';
-
 // Server capabilities we support
 export interface ServerCapabilities {
   tools?: {
@@ -133,8 +130,7 @@ export interface EstimateVanityTimeArgs {
 }
 
 export interface RestoreKeypairArgs {
-  seedPhrase?: string;
-  privateKey?: string;
+  privateKey: string;
   saveId?: string;
 }
 

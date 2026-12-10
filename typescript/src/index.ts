@@ -5,6 +5,9 @@
  * @module index
  */
 
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { Keypair } from '@solana/web3.js';
 import { VanityGenerator } from './lib/generator';
 import { saveKeypair, generateSummary } from './lib/output';
 import { validateVanityInput, estimateAttempts, formatTimeEstimate } from './lib/validation';
@@ -32,7 +35,10 @@ interface CommandOptions {
   validate?: string;
 }
 
-const VERSION = '0.1.0';
+// dist/index.js and src/index.ts both sit one level below package.json.
+const VERSION = (
+  JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as { version: string }
+).version;
 
 /**
  * Returns the value that follows a flag, or exits with a clear message when the
@@ -167,6 +173,23 @@ SECURITY NOTE:
 }
 
 /**
+ * Keys per second this machine generates, measured over a short warmed-up run.
+ */
+function measureKeysPerSecond(): number {
+  const run = (ms: number): number => {
+    const start = performance.now();
+    let n = 0;
+    while (performance.now() - start < ms) {
+      Keypair.generate().publicKey.toBase58();
+      n++;
+    }
+    return n / ((performance.now() - start) / 1000);
+  };
+  run(150);
+  return run(400);
+}
+
+/**
  * Displays general information about vanity address generation.
  */
 function displayInfo(): void {
@@ -181,24 +204,30 @@ function displayInfo(): void {
   console.log(`  ${BASE58_ALPHABET}\n`);
   console.log('  Excluded: 0 (zero), O (uppercase o), I (uppercase i), l (lowercase L)\n');
 
-  console.log('Difficulty Estimates:');
-  const estimates = [
-    { chars: 1, attempts: 58 },
-    { chars: 2, attempts: 3364 },
-    { chars: 3, attempts: 195112 },
-    { chars: 4, attempts: 11316496 },
-    { chars: 5, attempts: 656356768 },
-    { chars: 6, attempts: 38068692544 },
-  ];
-
-  for (const { chars, attempts } of estimates) {
-    const time = formatTimeEstimate(attempts, 15000);
-    console.log(`  ${chars} character(s): ~${formatNumber(attempts)} attempts (${time})`);
+  const rate = measureKeysPerSecond();
+  console.log(
+    `Difficulty Estimates (at ~${formatNumber(Math.round(rate))} attempts/sec, measured now):`
+  );
+  console.log('  Suffix (1 in 58 per character):');
+  for (let chars = 1; chars <= 6; chars++) {
+    const attempts = estimateAttempts(undefined, 'a'.repeat(chars));
+    const time = formatTimeEstimate(attempts, rate);
+    console.log(
+      `    ${chars} character(s): ~${formatNumber(Math.round(attempts))} attempts (${time})`
+    );
   }
+  console.log('  Prefix (the first character decides most of the cost):');
+  for (const first of ['2', 'J', 'K', 'z', '1']) {
+    const attempts = estimateAttempts(first);
+    console.log(`    "${first}": ~${formatNumber(Math.round(attempts))} attempts`);
+  }
+  console.log("  Most addresses are 44 characters and can only start with '2' to 'J'.");
+  console.log('  Later first characters only appear in 43-character addresses, and each');
+  console.log("  leading '1' needs a zero byte (1 in 256). Each further character is ~58x.\n");
 
-  console.log('\nPerformance Note:');
-  console.log('  TypeScript/JavaScript implementation: ~15,000-20,000 attempts/sec');
-  console.log('  For faster generation, consider using the Rust CLI implementation.\n');
+  console.log('Performance Note:');
+  console.log('  This implementation runs on one CPU core.');
+  console.log('  For faster generation, use the Rust CLI, which runs on every core.\n');
 
   console.log('Security Reminders:');
   console.log('  - Never share your keypair file with anyone');
@@ -219,8 +248,8 @@ function validatePattern(pattern: string): void {
     // Show difficulty
     const attempts = estimateAttempts(pattern);
     console.log('Difficulty:');
-    console.log(`  Expected attempts: ~${formatNumber(attempts)}`);
-    console.log(`  Estimated time: ${formatTimeEstimate(attempts, 15000)}\n`);
+    console.log(`  Expected attempts: ~${formatNumber(Math.round(attempts))}`);
+    console.log(`  Estimated time: ${formatTimeEstimate(attempts, measureKeysPerSecond())}\n`);
   } catch (error) {
     if (error instanceof VanityError) {
       console.log(`Pattern is invalid:\n  ${error.message}\n`);
@@ -298,8 +327,8 @@ async function runGenerator(options: CommandOptions): Promise<void> {
 
   // Calculate and display difficulty estimate
   const estimated = estimateAttempts(prefix, suffix, options.ignoreCase);
-  console.log(`  Expected attempts: ~${formatNumber(estimated)}`);
-  console.log(`  Estimated time: ${formatTimeEstimate(estimated, 15000)}`);
+  console.log(`  Expected attempts: ~${formatNumber(Math.round(estimated))}`);
+  console.log(`  Estimated time: ${formatTimeEstimate(estimated, measureKeysPerSecond())}`);
   console.log('');
 
   console.log('Generating vanity address...');

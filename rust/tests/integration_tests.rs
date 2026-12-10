@@ -308,40 +308,36 @@ fn test_thread_scaling() {
     }
 }
 
-/// Test that difficulty estimation is reasonable
+/// Difficulty must follow how base58 addresses are really distributed. Most addresses are 44
+/// characters and can only start with '2' to 'J'; later first characters appear only in
+/// 43-character addresses, and each leading '1' needs a zero byte. The reference values are the
+/// exact odds over the 2^256 key space, which the MCP server and TypeScript CLI test suites
+/// check against sampled keys.
 #[test]
 fn test_difficulty_estimation() {
-    // 1-char prefix should take ~40 attempts on average
-    let target = MatchTarget::prefix("A", false).unwrap();
-    let generator = VanityGenerator::with_target(target).unwrap();
-    let (expected, prob) = generator.estimate_difficulty();
+    let cases = [
+        (MatchTarget::prefix("2", false), 17.23, "prefix 2"),
+        (MatchTarget::prefix("A", false), 16.94, "prefix A"),
+        (MatchTarget::prefix("AB", false), 982.4, "prefix AB"),
+        (MatchTarget::prefix("S", false), 999.3, "prefix S"),
+        (MatchTarget::prefix("So", false), 57_960.0, "prefix So"),
+        (MatchTarget::prefix("11", false), 65_536.0, "prefix 11"),
+        (MatchTarget::prefix("s", true), 499.7, "prefix s, any case"),
+        (MatchTarget::suffix("z", false), 58.0, "suffix z"),
+        (MatchTarget::both("A", "z", false), 982.4, "A + suffix z"),
+    ];
 
-    // Expected attempts for 1-char should be around 58 * ln(2) ≈ 40
-    assert!(
-        expected > 30.0 && expected < 100.0,
-        "1-char prefix difficulty estimate {} seems wrong",
-        expected
-    );
-    assert!(
-        prob > 0.01 && prob < 0.05,
-        "1-char probability {} seems wrong",
-        prob
-    );
-
-    // 2-char prefix should take ~2300 attempts on average
-    let target2 = MatchTarget::prefix("AB", false).unwrap();
-    let generator2 = VanityGenerator::with_target(target2).unwrap();
-    let (expected2, prob2) = generator2.estimate_difficulty();
-
-    assert!(
-        expected2 > 2000.0 && expected2 < 5000.0,
-        "2-char prefix difficulty estimate {} seems wrong",
-        expected2
-    );
-    assert!(
-        prob2 < prob,
-        "2-char probability should be lower than 1-char"
-    );
+    for (target, want, what) in cases {
+        let generator = VanityGenerator::with_target(target.unwrap()).unwrap();
+        let (got, _prob) = generator.estimate_difficulty();
+        assert!(
+            (got / want - 1.0).abs() < 0.01,
+            "{} difficulty estimate {} should be about {}",
+            what,
+            got,
+            want
+        );
+    }
 }
 
 /// Test that generation stats are accurate

@@ -14,6 +14,8 @@ import {
   formatTimeEstimate,
 } from '../src/lib/validation';
 import { VanityError, VanityErrorType } from '../src/lib/types';
+import { PublicKey } from '@solana/web3.js';
+import { randomBytes } from 'crypto';
 
 describe('BASE58_ALPHABET', () => {
   it('should have 58 characters', () => {
@@ -175,23 +177,59 @@ describe('validateVanityInput', () => {
 });
 
 describe('estimateAttempts', () => {
-  it('should return 58 for single character', () => {
-    expect(estimateAttempts('A')).toBe(58);
+  // Public keys are 32 bytes whose base58 leading digits are close to uniform over 2^256, so
+  // random 32-byte keys show how often a real address carries a pattern. A 44-character address
+  // can only start with '2' to 'J'; later first characters appear only in 43-character ones.
+  const samples = 200_000;
+  const addresses = Array.from({ length: samples }, () =>
+    new PublicKey(randomBytes(32)).toBase58()
+  );
+  const observed = (match: (a: string) => boolean): number =>
+    samples / addresses.filter(match).length;
+
+  const cases: Array<{
+    name: string;
+    prefix?: string;
+    suffix?: string;
+    ignoreCase: boolean;
+    match: (a: string) => boolean;
+  }> = [
+    { name: 'prefix 2', prefix: '2', ignoreCase: false, match: (a) => a.startsWith('2') },
+    { name: 'prefix S', prefix: 'S', ignoreCase: false, match: (a) => a.startsWith('S') },
+    {
+      name: 'prefix s, any case',
+      prefix: 's',
+      ignoreCase: true,
+      match: (a) => a.toLowerCase().startsWith('s'),
+    },
+    { name: 'suffix z', suffix: 'z', ignoreCase: false, match: (a) => a.endsWith('z') },
+  ];
+
+  it.each(cases)('matches how often real addresses carry $name', (c) => {
+    const ratio = estimateAttempts(c.prefix, c.suffix, c.ignoreCase) / observed(c.match);
+    expect(ratio).toBeGreaterThan(0.8);
+    expect(ratio).toBeLessThan(1.25);
   });
 
-  it('should return 58^2 for two characters', () => {
-    expect(estimateAttempts('AB')).toBe(58 * 58);
+  it('makes a first character from 2 to J cheaper than a later one', () => {
+    expect(estimateAttempts('2a')).toBeLessThan(estimateAttempts('Sa') / 10);
   });
 
-  it('should combine prefix and suffix lengths', () => {
-    expect(estimateAttempts('A', 'B')).toBe(58 * 58);
+  it('charges 1 in 256 for each leading 1 (a zero byte)', () => {
+    expect(estimateAttempts('11')).toBeCloseTo(65536, 0);
   });
 
-  it('should use smaller alphabet for case-insensitive', () => {
-    const caseInsensitive = estimateAttempts('A', undefined, true);
-    const caseSensitive = estimateAttempts('A', undefined, false);
+  it('multiplies prefix and suffix odds', () => {
+    expect(estimateAttempts('2', 'z')).toBeCloseTo(
+      estimateAttempts('2') * estimateAttempts(undefined, 'z'),
+      6
+    );
+  });
 
-    expect(caseInsensitive).toBeLessThan(caseSensitive);
+  it('makes case-insensitive matching cheaper', () => {
+    expect(estimateAttempts('a', undefined, true)).toBeLessThan(
+      estimateAttempts('a', undefined, false)
+    );
   });
 });
 

@@ -228,17 +228,8 @@ impl VanityGenerator {
     ///
     /// Returns (expected_attempts, probability_per_attempt)
     pub fn estimate_difficulty(&self) -> (f64, f64) {
-        let target = self.matcher.target();
-        let case_insensitive = target.is_case_insensitive();
-        let pattern_len = target.pattern_length();
-
-        // Base probability for each character position
-        let base: f64 = if case_insensitive { 34.0 } else { 58.0 };
-
-        let prob_per_attempt = 1.0 / base.powi(pattern_len as i32);
-        let expected_attempts = 1.0 / prob_per_attempt;
-
-        (expected_attempts, prob_per_attempt)
+        let prob_per_attempt = crate::odds::match_probability(self.matcher.target());
+        (1.0 / prob_per_attempt, prob_per_attempt)
     }
 
     /// Get generation rate (keys per second) from current stats
@@ -342,9 +333,9 @@ mod tests {
 
         let (expected, prob) = generator.estimate_difficulty();
 
-        // For 2-char case-sensitive prefix: expected ≈ 58^2 ≈ 3364
-        assert!(expected > 3000.0 && expected < 4000.0);
-        assert!(prob > 0.0 && prob < 0.001);
+        // 'A' can start a 44-character address (1 in 16.9), then 'B' is 1 in 58: about 982.
+        assert!(expected > 970.0 && expected < 995.0);
+        assert!((prob * expected - 1.0).abs() < 1e-12);
     }
 
     #[test]

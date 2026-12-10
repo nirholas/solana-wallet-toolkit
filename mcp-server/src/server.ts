@@ -1,10 +1,13 @@
+import { createRequire } from 'node:module';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 
-import { MCP_VERSION, ServerCapabilities, ServerState } from './types/index.js';
+import { ServerCapabilities, ServerState } from './types/index.js';
 import { registerToolHandlers } from './handlers/tools.js';
 import { registerResourceHandlers } from './handlers/resources.js';
 import { registerPromptHandlers } from './handlers/prompts.js';
+
+const pkg = createRequire(import.meta.url)('../package.json') as { version: string };
 
 export class SolanaWalletMCPServer {
   private server: Server;
@@ -20,7 +23,7 @@ export class SolanaWalletMCPServer {
     this.server = new Server(
       {
         name: 'solana-wallet-toolkit',
-        version: '1.0.0',
+        version: pkg.version,
       },
       {
         capabilities: this.getCapabilities(),
@@ -75,7 +78,6 @@ export class SolanaWalletMCPServer {
 
     // Log to stderr (stdout is for MCP communication)
     console.error('Solana Wallet MCP Server started');
-    console.error(`Protocol version: ${MCP_VERSION}`);
   }
 
   async shutdown(): Promise<void> {

@@ -30,4 +30,15 @@ describe('package entry', () => {
     );
     expect(out).toBe('function');
   });
+
+  it('prints the package version from the built CLI', () => {
+    const out = execFileSync(
+      process.execPath,
+      [join(__dirname, '..', 'dist', 'index.js'), '--version'],
+      {
+        encoding: 'utf8',
+      }
+    );
+    expect(out.trim()).toBe(`solana-vanity-ts v${pkg.version}`);
+  });
 });

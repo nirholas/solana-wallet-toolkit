@@ -16,6 +16,7 @@ import {
   SolanaAddressSchema,
   isValidBase58 
 } from '../utils/validation.js';
+import { caseVariants, expectedAttempts, prefixProbability } from '../utils/vanity-odds.js';
 
 /**
  * Handle a tool call request
@@ -433,9 +434,24 @@ const EstimateVanityTimeSchema = z.object({
   caseInsensitive: z.boolean().default(false),
 });
 
-// Base58 alphabet size
-const BASE58_SIZE = 58;
-const CASE_INSENSITIVE_SIZE = 34; // Only unique chars when case-folded
+/** Keys per second this process generates and checks, measured over a short run. */
+function measureKeysPerSecond(prefix: string, suffix: string, caseInsensitive: boolean): number {
+  const p = caseInsensitive ? prefix.toLowerCase() : prefix;
+  const s = caseInsensitive ? suffix.toLowerCase() : suffix;
+  const run = (ms: number) => {
+    const start = performance.now();
+    let n = 0;
+    while (performance.now() - start < ms) {
+      const address = Keypair.generate().publicKey.toBase58();
+      const check = caseInsensitive ? address.toLowerCase() : address;
+      check.startsWith(p) && check.endsWith(s);
+      n++;
+    }
+    return n / ((performance.now() - start) / 1000);
+  };
+  run(150); // warm the JIT so the measured run reflects a long search
+  return run(400);
+}
 
 async function handleEstimateVanityTime(
   args: Record<string, unknown>
@@ -457,26 +473,34 @@ async function handleEstimateVanityTime(
     };
   }
 
-  const alphabetSize = caseInsensitive ? CASE_INSENSITIVE_SIZE : BASE58_SIZE;
   const prefixLen = prefix?.length || 0;
   const suffixLen = suffix?.length || 0;
+  const totalAttempts = expectedAttempts({ prefix, suffix, caseInsensitive });
 
-  // Calculate probability
-  const prefixProbability = prefixLen > 0 ? Math.pow(alphabetSize, prefixLen) : 1;
-  const suffixProbability = suffixLen > 0 ? Math.pow(alphabetSize, suffixLen) : 1;
-  const totalAttempts = prefixProbability * suffixProbability;
+  if (!Number.isFinite(totalAttempts)) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `No Solana address can start with "${prefix}": a 32-byte key never encodes to that prefix.`,
+        },
+      ],
+      isError: true,
+    };
+  }
 
-  // Estimate keys per second (conservative for single-threaded JS)
-  const keysPerSecond = 15000; // ~15k keys/sec in Node.js
-  const estimatedSeconds = totalAttempts / keysPerSecond;
+  const keysPerSecond = measureKeysPerSecond(prefix ?? '', suffix ?? '', caseInsensitive);
+  const seconds = (attempts: number) => attempts / keysPerSecond;
 
-  const formatTime = (seconds: number): string => {
-    if (seconds < 60) return `${seconds.toFixed(1)} seconds`;
-    if (seconds < 3600) return `${(seconds / 60).toFixed(1)} minutes`;
-    if (seconds < 86400) return `${(seconds / 3600).toFixed(1)} hours`;
-    if (seconds < 31536000) return `${(seconds / 86400).toFixed(1)} days`;
-    return `${(seconds / 31536000).toFixed(1)} years`;
+  const formatTime = (secs: number): string => {
+    if (secs < 60) return `${secs.toFixed(1)} seconds`;
+    if (secs < 3600) return `${(secs / 60).toFixed(1)} minutes`;
+    if (secs < 86400) return `${(secs / 3600).toFixed(1)} hours`;
+    if (secs < 31536000) return `${(secs / 86400).toFixed(1)} days`;
+    const years = secs / 31536000;
+    return `${years < 100 ? years.toFixed(1) : Math.round(years).toLocaleString('en-US')} years`;
   };
+  const formatCount = (n: number) => Math.round(n).toLocaleString('en-US');
 
   const patternDesc = [
     prefix ? `prefix "${prefix}" (${prefixLen} chars)` : null,
@@ -485,22 +509,37 @@ async function handleEstimateVanityTime(
     .filter(Boolean)
     .join(' + ');
 
-  const difficultyTable = `
-| Length | Case-Sensitive | Case-Insensitive |
-|--------|----------------|------------------|
-| 1 char | ~58 attempts | ~34 attempts |
-| 2 char | ~3,364 attempts | ~1,156 attempts |
-| 3 char | ~195,112 attempts | ~39,304 attempts |
-| 4 char | ~11.3M attempts | ~1.3M attempts |
-| 5 char | ~656M attempts | ~45M attempts |
-| 6 char | ~38B attempts | ~1.5B attempts |
-`;
+  const notes: string[] = [];
+  if (prefix) {
+    // What a uniform 1-in-58-per-character model would predict for this pattern.
+    const naive = Math.pow(58, prefixLen) / (caseInsensitive ? caseVariants(prefix).length : 1);
+    const actual = 1 / prefixProbability(prefix, caseInsensitive);
+    const leadingOnes = prefix.length - prefix.replace(/^1+/, '').length;
+    if (leadingOnes > 0) {
+      notes.push(
+        `Each leading '1' in a Solana address stands for a zero byte at the start of the key, a 1 in 256 chance per '1', so "${prefix}" is about ${Math.round(actual / naive)}x harder than 1 in 58 per character suggests.`
+      );
+    } else if (actual > naive * 2) {
+      notes.push(
+        `Prefix "${prefix}" is about ${Math.round(actual / naive)}x harder than 1 in 58 per character suggests: most addresses are 44 characters and can only start with '2' to 'J', so later first characters appear only in the rarer 43-character addresses. Starting the prefix with a character from '2' to 'J' is far cheaper.`
+      );
+    } else if (actual < naive / 2) {
+      notes.push(
+        `Prefix "${prefix}" is about ${Math.round(naive / actual)}x easier than 1 in 58 per character suggests, because most addresses are 44 characters and start with '2' to 'J'.`
+      );
+    }
+  }
+
+  // Each key is an independent try, so the number of attempts is geometric:
+  // P(found within k attempts) = 1 - (1 - p)^k, giving ln(2) x and ln(20) x the mean.
+  const median = totalAttempts * Math.LN2;
+  const p95 = totalAttempts * Math.log(20);
 
   return {
     content: [
       {
         type: 'text',
-        text: `📊 Vanity Address Estimation\n\nPattern: ${patternDesc}\nCase-insensitive: ${caseInsensitive}\n\n**Expected attempts:** ${totalAttempts.toLocaleString()}\n**Estimated time:** ${formatTime(estimatedSeconds)} (at ~${keysPerSecond.toLocaleString()} keys/sec)\n\n${difficultyTable}\n\n💡 Tips:\n- Each additional character makes it ~58x harder\n- Case-insensitive matching is ~1.7x faster per character\n- The Rust implementation is ~10x faster than TypeScript`,
+        text: `📊 Vanity Address Estimation\n\nPattern: ${patternDesc}\nCase-insensitive: ${caseInsensitive}\n\n**Expected attempts:** ${formatCount(totalAttempts)}\n**Estimated time:** ${formatTime(seconds(totalAttempts))} (at ~${formatCount(keysPerSecond)} keys/sec, measured just now in this server)\n**50% chance within:** ${formatCount(median)} attempts (${formatTime(seconds(median))})\n**95% chance within:** ${formatCount(p95)} attempts (${formatTime(seconds(p95))})\n${notes.length ? `\n${notes.join('\n')}\n` : ''}\n💡 Tips:\n- Each extra suffix character, and each prefix character after the first, makes it ~58x harder (fewer with case-insensitive matching)\n- The first prefix character decides most of the cost: '2' to 'J' are the common ones\n- generate_vanity stops at its timeout (max 300s); for longer searches use the Rust CLI in this repository, which runs on every CPU core`,
       },
     ],
   };
@@ -511,18 +550,28 @@ async function handleEstimateVanityTime(
 // ============================================================================
 
 const RestoreKeypairSchema = z.object({
-  seedPhrase: z.string().optional(),
-  privateKey: z.string().optional(),
+  privateKey: z.string().min(1, 'privateKey is required'),
   saveId: z.string().optional(),
-}).refine(
-  (data: { seedPhrase?: string; privateKey?: string }) => data.seedPhrase || data.privateKey,
-  { message: 'Either seedPhrase or privateKey must be provided' }
-);
+});
 
 async function handleRestoreKeypair(
   args: Record<string, unknown>,
   state: ServerState
 ): Promise<ToolResult> {
+  // Seed phrases are refused on purpose: @solana/web3.js has no BIP39 derivation, and a
+  // phrase sent here would sit in the conversation transcript.
+  if (args.seedPhrase !== undefined) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `Seed phrase recovery is not supported by this MCP server.\n\nRecover from a seed phrase with the official Solana CLI:\n\n\`\`\`bash\nsolana-keygen recover -o wallet.json\n\`\`\`\n\nOr pass the Base58-encoded private key as privateKey.`,
+        },
+      ],
+      isError: true,
+    };
+  }
+
   const parsed = RestoreKeypairSchema.safeParse(args);
   if (!parsed.success) {
     return {
@@ -531,43 +580,23 @@ async function handleRestoreKeypair(
     };
   }
 
-  const { seedPhrase, privateKey, saveId } = parsed.data;
+  const { privateKey, saveId } = parsed.data;
 
   try {
-    let keypair: Keypair;
-
-    if (privateKey) {
-      // Restore from Base58-encoded private key
-      const decoded = bs58.decode(privateKey);
-      if (decoded.length !== 64) {
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Invalid private key: Expected 64 bytes, got ${decoded.length}`,
-            },
-          ],
-          isError: true,
-        };
-      }
-      keypair = Keypair.fromSecretKey(decoded);
-    } else if (seedPhrase) {
-      // Note: @solana/web3.js doesn't have built-in BIP39 support
-      // For security, we recommend using the official Solana CLI for seed phrases
+    // Restore from Base58-encoded private key
+    const decoded = bs58.decode(privateKey);
+    if (decoded.length !== 64) {
       return {
         content: [
           {
             type: 'text',
-            text: `⚠️ Seed phrase recovery is not supported in this MCP server.\n\nFor security reasons, seed phrase recovery should be done using the official Solana CLI:\n\n\`\`\`bash\nsolana-keygen recover -o wallet.json\n\`\`\`\n\nOr provide the Base58-encoded private key directly.`,
+            text: `Invalid private key: Expected 64 bytes, got ${decoded.length}`,
           },
         ],
-      };
-    } else {
-      return {
-        content: [{ type: 'text', text: 'No recovery method provided' }],
         isError: true,
       };
     }
+    const keypair = Keypair.fromSecretKey(decoded);
 
     const publicKey = keypair.publicKey.toBase58();
 
