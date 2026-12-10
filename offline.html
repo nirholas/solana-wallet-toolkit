@@ -104,7 +104,7 @@
         </header>
 
         <div class="warning">
-            <strong>⚠ OFFLINE USE:</strong> Disconnect from internet before use. Save page (Ctrl+S) for offline access. Never share private keys. Uses official @solana/web3.js only.
+            <strong>⚠ OFFLINE USE:</strong> Disconnect from internet before use. This page loads everything from the files next to it (offline.html, offline-base58.js and the vendor folder) and makes no network request. Keep them together. Never share private keys.
         </div>
 
         <div class="tabs">
@@ -300,12 +300,14 @@
         </div>
 
         <footer>
-            Solana Wallet Toolkit — Uses official <a href="https://github.com/solana-labs/solana-web3.js" target="_blank">@solana/web3.js</a> — <a href="https://github.com/nirholas/solana-wallet-toolkit" target="_blank">GitHub</a>
+            Solana Wallet Toolkit. Uses <a href="https://github.com/solana-labs/solana-web3.js" target="_blank">@solana/web3.js</a> and tweetnacl, both vendored. <a href="https://github.com/nirholas/solana-wallet-toolkit" target="_blank">GitHub</a>
         </footer>
     </div>
 
-    <!-- Official @solana/web3.js from Solana Labs -->
-    <script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
+    <!-- Libraries are vendored in vendor/ (see vendor/README.md for source and checksums). This page makes no network request. -->
+    <script src="vendor/solana-web3.js-1.98.0/solana-web3.js-1.98.0.iife.min.js"></script>
+    <script src="vendor/tweetnacl-1.0.3/tweetnacl-1.0.3.nacl-fast.min.js"></script>
+    <script src="offline-base58.js"></script>
 
     <script>
     // ============================================================
@@ -313,14 +315,12 @@
     // ============================================================
     
     let solana = null;
-    let nacl = null;
     
     function initLibrary() {
         const statusEl = document.getElementById('lib-status');
         
         if (typeof solanaWeb3 !== 'undefined') {
             solana = solanaWeb3;
-            // nacl is included in @solana/web3.js bundle
             statusEl.textContent = '✓ @solana/web3.js loaded';
             statusEl.className = 'lib-status loaded';
             return true;
@@ -339,7 +339,7 @@
     function checkLibrary() {
         if (!solana) {
             if (!initLibrary()) {
-                alert('Error: @solana/web3.js not loaded. Please refresh the page or check your internet connection.');
+                alert('Error: @solana/web3.js not loaded. Check that the vendor folder sits next to offline.html, then reload the page.');
                 return false;
             }
         }
@@ -630,9 +630,8 @@
                 throw new Error('Invalid Base58 characters in input');
             }
             
-            // Decode Base58 to bytes using PublicKey's internal decoder
-            // This is a workaround since @solana/web3.js doesn't expose bs58 directly
-            const decoded = solana.bs58.decode(base58Input);
+            // Decode Base58 to bytes with the bundled offline-base58.js
+            const decoded = bs58.decode(base58Input);
             
             if (decoded.length !== 64) {
                 throw new Error(`Expected 64 bytes, got ${decoded.length}`);
@@ -670,11 +669,11 @@
             // Encode message as bytes
             const messageBytes = new TextEncoder().encode(message);
             
-            // Sign using nacl (included in @solana/web3.js)
-            const signature = solana.nacl.sign.detached(messageBytes, keypair.secretKey);
+            // Sign with the vendored tweetnacl
+            const signature = nacl.sign.detached(messageBytes, keypair.secretKey);
             
             const signatureHex = bytesToHex(signature);
-            const signatureBase58 = solana.bs58.encode(signature);
+            const signatureBase58 = bs58.encode(signature);
             
             showResult('sign-result', `
                 ${resultField('Signer Address', keypair.publicKey.toBase58())}
@@ -709,7 +708,7 @@
                 signatureBytes = hexToBytes(hex);
             } else {
                 // Base58 format
-                signatureBytes = solana.bs58.decode(signatureInput);
+                signatureBytes = bs58.decode(signatureInput);
             }
             
             if (signatureBytes.length !== 64) {
@@ -719,8 +718,8 @@
             // Encode message as bytes
             const messageBytes = new TextEncoder().encode(message);
             
-            // Verify using nacl
-            const isValid = solana.nacl.sign.detached.verify(
+            // Verify with the vendored tweetnacl
+            const isValid = nacl.sign.detached.verify(
                 messageBytes,
                 signatureBytes,
                 publicKey.toBytes()
@@ -858,8 +857,8 @@
             // Check 7: Sign and verify test
             try {
                 const testMessage = new TextEncoder().encode('test message');
-                const signature = solana.nacl.sign.detached(testMessage, keypair.secretKey);
-                const verified = solana.nacl.sign.detached.verify(testMessage, signature, keypair.publicKey.toBytes());
+                const signature = nacl.sign.detached(testMessage, keypair.secretKey);
+                const verified = nacl.sign.detached.verify(testMessage, signature, keypair.publicKey.toBytes());
                 
                 if (verified) {
                     checks.push({ name: 'Sign/Verify Test', passed: true, message: 'Can sign and verify messages' });
