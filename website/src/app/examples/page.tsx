@@ -6,7 +6,7 @@ const examples = [
   {
     id: 'rust-basic',
     lang: 'rust',
-    title: 'Rust — Basic Generation',
+    title: 'Rust: Basic Generation',
     code: `use solana_sdk::signer::keypair::Keypair;
 use solana_sdk::signer::Signer;
 
@@ -20,7 +20,7 @@ fn main() {
   {
     id: 'rust-vanity',
     lang: 'rust',
-    title: 'Rust — Vanity Address',
+    title: 'Rust: Vanity Address',
     code: `use solana_sdk::signer::keypair::Keypair;
 use solana_sdk::signer::Signer;
 
@@ -42,7 +42,7 @@ fn main() {
   {
     id: 'rust-multithreaded',
     lang: 'rust',
-    title: 'Rust — Multi-threaded Mining',
+    title: 'Rust: Multi-threaded Mining',
     code: `use solana_sdk::signer::keypair::Keypair;
 use solana_sdk::signer::Signer;
 use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
@@ -71,7 +71,7 @@ fn main() {
   {
     id: 'ts-basic',
     lang: 'typescript',
-    title: 'TypeScript — Basic Generation',
+    title: 'TypeScript: Basic Generation',
     code: `import { Keypair } from '@solana/web3.js';
 
 const keypair = Keypair.generate();
@@ -81,7 +81,7 @@ console.log('Secret key:', JSON.stringify(Array.from(keypair.secretKey)));`,
   {
     id: 'ts-vanity',
     lang: 'typescript',
-    title: 'TypeScript — Vanity Address',
+    title: 'TypeScript: Vanity Address',
     code: `import { Keypair } from '@solana/web3.js';
 
 function findVanity(prefix: string): Keypair {
@@ -102,7 +102,7 @@ console.log('Address:', wallet.publicKey.toBase58());`,
   {
     id: 'ts-sign',
     lang: 'typescript',
-    title: 'TypeScript — Sign & Verify',
+    title: 'TypeScript: Sign & Verify',
     code: `import { Keypair } from '@solana/web3.js';
 import * as nacl from 'tweetnacl';
 
@@ -122,7 +122,7 @@ console.log('Valid:', isValid); // true`,
   {
     id: 'ts-restore',
     lang: 'typescript',
-    title: 'TypeScript — Restore Keypair',
+    title: 'TypeScript: Restore Keypair',
     code: `import { Keypair } from '@solana/web3.js';
 import * as fs from 'fs';
 
@@ -134,7 +134,7 @@ console.log('Restored address:', keypair.publicKey.toBase58());`,
   {
     id: 'bash-gen',
     lang: 'bash',
-    title: 'Shell — Generate & Verify',
+    title: 'Shell: Generate & Verify',
     code: `#!/bin/bash
 # Generate a vanity wallet
 ./scripts/generate-vanity.sh Sol

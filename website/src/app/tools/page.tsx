@@ -47,8 +47,8 @@ export default function ToolsPage() {
           Wallet Tools
         </h1>
         <p className="text-sm text-muted-foreground">
-          All tools run entirely in your browser using official @solana/web3.js.
-          No server calls.
+          All tools run entirely in your browser using @solana/web3.js and
+          tweetnacl. No server calls.
         </p>
       </motion.div>
 
@@ -56,7 +56,7 @@ export default function ToolsPage() {
       <div className="mb-6 p-3 border border-border rounded-lg bg-dark-800/30 text-xs text-muted-foreground">
         <strong className="text-white">⚠ SECURITY:</strong> Disconnect from the
         internet before generating or entering private keys. Never share your
-        secret keys. All cryptography uses official Solana Labs libraries only.
+        secret keys. Cryptography comes from @solana/web3.js and tweetnacl.
       </div>
 
       {/* Tabs */}
@@ -134,7 +134,7 @@ export default function ToolsPage() {
           </div>
           <div>
             <span className="text-muted">Network Calls:</span>{' '}
-            <span className="text-solana-green font-mono">None (offline)</span>
+            <span className="text-solana-green font-mono">None from the tools</span>
           </div>
         </div>
       </div>

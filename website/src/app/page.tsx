@@ -42,14 +42,14 @@ const features = [
   {
     icon: '🛡️',
     title: '100% Client-Side',
-    description: 'All cryptography runs in your browser. No server calls. Fully air-gappable.',
+    description: 'Key generation and signing run in your browser. The tools send nothing to a server.',
   },
 ];
 
 const stats = [
   { label: 'Implementations', value: '3', detail: 'Rust · TypeScript · Shell' },
-  { label: 'Libraries', value: '100%', detail: 'Official Solana Labs' },
-  { label: 'Network Calls', value: '0', detail: 'Fully offline capable' },
+  { label: 'Signatures', value: 'Ed25519', detail: 'Same key format as the Solana CLI' },
+  { label: 'Tool requests', value: '0', detail: 'No server calls from the tools' },
   { label: 'License', value: 'Proprietary', detail: 'Source available' },
 ];
 
@@ -79,7 +79,7 @@ export default function HomePage() {
             {/* Badge */}
             <div className="inline-flex items-center gap-2 px-3 py-1 mb-6 border border-border rounded-full text-xs text-muted-foreground">
               <span className="w-1.5 h-1.5 rounded-full bg-solana-green animate-pulse" />
-              100% Official Solana Labs Libraries
+              Built on solana-sdk and @solana/web3.js
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight mb-6">
@@ -89,9 +89,9 @@ export default function HomePage() {
             </h1>
 
             <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed">
-              Secure, auditable toolkit for Solana wallet generation and vanity
-              addresses. Generate custom wallet addresses, sign messages, and
-              manage keys — all client-side.
+              A toolkit for Solana wallet generation and vanity addresses.
+              Generate custom wallet addresses, sign messages, and manage
+              keypairs, all in your browser.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -179,7 +179,7 @@ export default function HomePage() {
           </h2>
           <p className="text-muted-foreground max-w-xl mx-auto">
             Complete Solana wallet toolkit running entirely in your browser.
-            No servers. No tracking. No compromise.
+            No servers. No tracking.
           </p>
         </motion.div>
 
@@ -223,8 +223,10 @@ export default function HomePage() {
               Security First
             </h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Only official Solana Labs libraries touch your keys. The code is
-              auditable, open-source, and designed for air-gapped use.
+              Key generation and signing come from solana-sdk and
+              @solana/web3.js. The browser tools also use tweetnacl. The source
+              is public so you can audit it. It is source-available, not open
+              source licensed.
             </p>
           </motion.div>
 

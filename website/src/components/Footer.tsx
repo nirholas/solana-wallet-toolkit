@@ -4,8 +4,8 @@ export function Footer() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-sm text-muted-foreground">
-            <span className="text-solana">◎</span> Solana Wallet Toolkit — Uses
-            only official{' '}
+            <span className="text-solana">◎</span> Solana Wallet Toolkit. Built on
+            libraries from{' '}
             <a
               href="https://github.com/solana-labs"
               target="_blank"
@@ -14,7 +14,7 @@ export function Footer() {
             >
               Solana Labs
             </a>{' '}
-            libraries
+            and tweetnacl
           </div>
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <a

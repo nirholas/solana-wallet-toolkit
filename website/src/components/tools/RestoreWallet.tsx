@@ -35,7 +35,7 @@ export function RestoreWallet() {
     setBase58Error('');
     setBase58Result(null);
     try {
-      // Use dynamic import approach — bs58 decode via buffer
+      // Use dynamic import approach, bs58 decode via buffer
       const bs58 = require('bs58');
       const decoded = bs58.decode(base58Input);
       if (decoded.length !== 64)

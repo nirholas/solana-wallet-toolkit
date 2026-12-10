@@ -117,12 +117,12 @@ chmod +x *.sh
         <div className="space-y-3">
           {[
             {
-              title: 'Official Libraries Only',
-              desc: 'All Ed25519 key generation uses solana-sdk (Rust) and @solana/web3.js (TypeScript) from Solana Labs.',
+              title: 'Established Libraries',
+              desc: 'Ed25519 key generation uses solana-sdk (Rust) and @solana/web3.js (TypeScript). The browser tools and the MCP server also use tweetnacl for signing.',
             },
             {
               title: 'Run Offline',
-              desc: 'Disconnect from the internet before generating wallets. This toolkit makes zero network calls.',
+              desc: 'Disconnect from the internet before generating wallets. The toolkit code (Rust CLI, TypeScript CLI, MCP server and browser tools) makes no network requests.',
             },
             {
               title: 'Secure File Permissions',
@@ -134,7 +134,7 @@ chmod +x *.sh
             },
             {
               title: 'Audit the Code',
-              desc: 'The source code is open, documented, and designed to be auditable. Read it yourself.',
+              desc: 'The source is public and documented so you can read it yourself. It is source-available under a proprietary license, not open source.',
             },
           ].map((item) => (
             <div
@@ -178,7 +178,7 @@ chmod +x *.sh
         </h2>
         <div className="p-4 border border-border rounded-lg bg-dark-800/30">
           <p className="text-sm text-muted-foreground mb-3">
-            Keypairs are saved in Solana CLI JSON format — a JSON array of 64
+            Keypairs are saved in Solana CLI JSON format, a JSON array of 64
             bytes (32 secret + 32 public):
           </p>
           <pre className="p-3 bg-dark-900 border border-border rounded font-mono text-xs text-muted-foreground overflow-x-auto">
@@ -212,18 +212,18 @@ chmod +x *.sh
             </thead>
             <tbody className="text-xs">
               {[
-                ['Official Libraries', '✅ solana-sdk + @solana/web3.js', '✅ solana-sdk', '❌ Often custom/unknown'],
+                ['Key Libraries', 'solana-sdk + @solana/web3.js', 'solana-sdk', 'Varies'],
                 ['Implementations', '4 (Rust, TS, Shell, Web)', '1 (Rust CLI)', 'Usually 1'],
                 ['Multi-threaded', '✅ All CPU cores', '✅ Yes', 'Varies'],
                 ['Prefix Search', '✅ Yes', '✅ Yes', '✅ Usually'],
-                ['Suffix Search', '✅ Yes', '❌ No', 'Varies'],
-                ['Case-Insensitive', '✅ Yes', '❌ No', 'Rarely'],
+                ['Suffix Search', '✅ Yes', '✅ Yes (--ends-with)', 'Varies'],
+                ['Case-Insensitive', '✅ Yes', '✅ Yes (--ignore-case)', 'Varies'],
                 ['Difficulty Estimation', '✅ Built-in', '❌ No', 'Rarely'],
                 ['Solana CLI Compatible', '✅ Yes (64-byte JSON)', '✅ Yes', 'Varies'],
-                ['Browser-based', '✅ This website', '❌ No', 'Some (risky)'],
+                ['Browser-based', '✅ This website', '❌ No', 'Some'],
                 ['MCP Server', '✅ For AI agents', '❌ No', '❌ No'],
                 ['Source Available', '✅ Proprietary license', '✅ Apache 2.0', 'Varies'],
-                ['Memory Zeroization', '✅ zeroize crate', '✅ Yes', '❌ Rarely'],
+                ['Memory Zeroization', '✅ zeroize crate (Rust)', 'Not checked', 'Varies'],
               ].map(([feature, us, keygen, others]) => (
                 <tr key={feature} className="border-t border-border/50">
                   <td className="px-4 py-2 text-white font-medium">{feature}</td>

@@ -9,11 +9,17 @@ A Model Context Protocol (MCP) server that exposes Solana wallet operations to A
 - **Sign Messages**: Sign arbitrary messages with keypairs
 - **Verify Signatures**: Verify message signatures
 - **Validate Addresses**: Check if Solana addresses are valid
-- **Restore Keypairs**: Recover from seed phrases or private keys
+- **Restore Keypairs**: Recover from a Base58 private key (seed phrase recovery is not supported; use `solana-keygen recover`)
 
 ## Installation
 
-Build from a clone of the repository (this server is not published to npm):
+Run the published package from npm (no clone needed):
+
+```bash
+npx -y solana-wallet-toolkit-mcp
+```
+
+Or build from a clone of the repository:
 
 ```bash
 git clone https://github.com/nirholas/solana-wallet-toolkit.git
@@ -32,12 +38,14 @@ Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/
 {
   "mcpServers": {
     "solana-wallet": {
-      "command": "node",
-      "args": ["/path/to/mcp-server/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "solana-wallet-toolkit-mcp"]
     }
   }
 }
 ```
+
+To run a local build instead, use `"command": "node"` with `"args": ["/path/to/mcp-server/dist/index.js"]`.
 
 ### Standalone
 
@@ -55,7 +63,7 @@ npm start
 | `verify_signature` | Verify a message signature |
 | `validate_address` | Validate a Solana address format |
 | `estimate_vanity_time` | Estimate time to find a vanity address |
-| `restore_keypair` | Restore keypair from seed phrase or private key |
+| `restore_keypair` | Restore a keypair from a Base58 private key (seed phrases are not supported) |
 
 ## Available Resources
 
@@ -77,10 +85,11 @@ npm start
 
 ⚠️ **CRITICAL**: This server handles cryptocurrency private keys.
 
-- Private keys are **never logged** or persisted to disk
-- Keys are **zeroized from memory** on shutdown
-- All inputs are **strictly validated**
-- Uses official Solana libraries only
+- The server never writes keys to disk or to its logs, and makes no network requests
+- Keys saved under a `saveId` are **zeroized from memory** on shutdown
+- All inputs are validated with zod schemas
+- Uses `@solana/web3.js`, `tweetnacl` and `bs58` for key handling
+- `generate_keypair`, `generate_vanity` and `restore_keypair` return the secret key in the tool result, so it enters the AI assistant's conversation and the client's transcript. Use throwaway keys with this server. For real funds, generate keys offline with the Rust CLI or `solana-keygen`.
 
 ## Development
 
@@ -88,8 +97,8 @@ npm start
 # Run in development mode
 npm run dev
 
-# Run tests
-npm test
+# Type-check
+npm run typecheck
 
 # Build for production
 npm run build

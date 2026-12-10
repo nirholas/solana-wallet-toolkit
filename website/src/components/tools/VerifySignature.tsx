@@ -18,7 +18,7 @@ export function VerifySignature() {
       const publicKey = new PublicKey(address);
       const messageBytes = new TextEncoder().encode(message);
 
-      // Parse signature — try hex first, then base64
+      // Parse signature, try hex first, then base64
       let signatureBytes: Uint8Array;
       if (/^[0-9a-fA-F]+$/.test(signature.replace('0x', ''))) {
         const hex = signature.replace('0x', '');

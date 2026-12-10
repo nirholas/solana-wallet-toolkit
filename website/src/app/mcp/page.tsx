@@ -8,7 +8,7 @@ export default function MCPPage() {
     { name: 'verify_signature', desc: 'Verify a message signature' },
     { name: 'validate_address', desc: 'Validate a Solana address format' },
     { name: 'estimate_vanity_time', desc: 'Estimate time to find a vanity address' },
-    { name: 'restore_keypair', desc: 'Restore keypair from seed phrase or private key' },
+    { name: 'restore_keypair', desc: 'Restore a keypair from a Base58 private key (seed phrases are not supported)' },
   ];
 
   const resources = [
@@ -39,7 +39,11 @@ export default function MCPPage() {
         </h2>
         <div className="space-y-4">
           <pre className="p-4 bg-dark-900 border border-border rounded font-mono text-xs text-muted-foreground overflow-x-auto">
-{`cd mcp-server
+{`# Run the published package (no clone needed)
+npx -y solana-wallet-toolkit-mcp
+
+# Or build from a clone of the repository
+cd mcp-server
 npm install
 npm run build`}
           </pre>
@@ -60,12 +64,15 @@ npm run build`}
 {`{
   "mcpServers": {
     "solana-wallet": {
-      "command": "node",
-      "args": ["/path/to/mcp-server/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "solana-wallet-toolkit-mcp"]
     }
   }
 }`}
         </pre>
+        <p className="text-xs text-muted-foreground mt-3">
+          To run a local build instead, set <code className="text-solana font-mono">command</code> to <code className="text-solana font-mono">node</code> and <code className="text-solana font-mono">args</code> to the path of <code className="text-solana font-mono">mcp-server/dist/index.js</code>.
+        </p>
       </section>
 
       {/* Available Tools */}
@@ -154,7 +161,8 @@ npm run build`}
             <li>Private keys are <strong className="text-white">never logged</strong> or persisted to disk</li>
             <li>Keys are <strong className="text-white">zeroized from memory</strong> on shutdown</li>
             <li>All inputs are <strong className="text-white">strictly validated</strong></li>
-            <li>Uses official Solana libraries only</li>
+            <li>Uses <code className="font-mono">@solana/web3.js</code>, <code className="font-mono">tweetnacl</code> and <code className="font-mono">bs58</code> for key handling</li>
+            <li>Tool results that generate or restore a keypair include the secret key, so it enters the AI assistant&apos;s conversation. Use throwaway keys, and use the Rust or shell tools offline for real funds.</li>
           </ul>
         </div>
       </section>
