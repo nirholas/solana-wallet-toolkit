@@ -132,18 +132,18 @@ Solana addresses use Base58 encoding. Valid characters are:
 
 ## Difficulty Estimates
 
-Finding a vanity address becomes exponentially harder with each additional character:
+Finding a vanity address becomes exponentially harder with each additional character, and for a prefix the first character matters most: about 94% of addresses are 44 characters and can only start with `2` to `J`, so a prefix starting with `K` to `z` is about 59x harder. Each leading `1` stands for a zero byte (1 in 256).
 
-| Characters | Expected Attempts | Est. Time (~15K/sec) |
-|------------|------------------|----------------------|
-| 1 | 58 | < 1 second |
-| 2 | 3,364 | < 1 second |
-| 3 | 195,112 | ~13 seconds |
-| 4 | 11,316,496 | ~12 minutes |
-| 5 | 656,356,768 | ~12 hours |
-| 6 | 38,068,692,544 | ~29 days |
+| Length | Prefix starting `2` to `H` | Prefix starting `K` to `z` | Suffix |
+|--------|----------------------------|----------------------------|--------|
+| 1 | ~17 | ~999 | ~58 |
+| 2 | ~982 | ~57,960 | ~3,364 |
+| 3 | ~57,000 | ~3.4 million | ~195,112 |
+| 4 | ~3.3 million | ~195 million | ~11.3 million |
+| 5 | ~192 million | ~11.3 billion | ~656 million |
+| 6 | ~11.1 billion | ~656 billion | ~38 billion |
 
-**Note**: These are statistical averages. Actual time may vary.
+`estimateAttempts()` returns these exact figures for any pattern, and `solana-vanity-ts info` prints them with the time at the rate it measures on your machine. These are expected values: half of searches finish within about 0.69x the expected attempts, and 95% within 3x.
 
 ## API Reference
 
@@ -200,7 +200,7 @@ const isValid = isValidBase58Char('S'); // true
 const isInvalid = isValidBase58Char('0'); // false
 
 // Estimate difficulty
-const attempts = estimateAttempts('Sol'); // 195112
+const attempts = estimateAttempts('Sol'); // ~3.4 million: 'S' only starts 43-character addresses
 ```
 
 ## Examples
@@ -263,11 +263,9 @@ npm run clean
 
 ## Performance
 
-The TypeScript implementation achieves approximately **15,000-20,000 attempts per second** on modern hardware.
+The TypeScript implementation runs on one CPU core, at about 1,000 to 2,000 attempts per second with `@solana/web3.js` (measured on a 2026 cloud workstation; `solana-vanity-ts info` measures yours).
 
-For faster generation, consider:
-1. Using the **Rust CLI implementation** (100,000+ attempts/sec)
-2. Using **worker threads** for parallel generation (see examples)
+For faster generation, use the **Rust CLI implementation**, which runs on every CPU core, or spread the search over cores with the [worker threads example](./examples/with-worker-threads.ts).
 3. Reducing pattern length
 
 ## Security Best Practices

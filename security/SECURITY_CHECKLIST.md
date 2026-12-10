@@ -76,7 +76,7 @@ A comprehensive security checklist for the Solana Vanity Address Generator befor
 
 ```bash
 # Run comprehensive security tests
-./run-all-tests.sh 10
+./docs/run-all-tests.sh 10
 
 # Rust-specific checks
 cd rust

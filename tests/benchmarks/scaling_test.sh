@@ -162,10 +162,9 @@ test_scaling_cli() {
 
 echo -e "${BOLD}Expected Scaling:${NC}"
 echo "  Each additional character multiplies search space by ~58x"
-echo "  1 char: ~58 attempts average"
-echo "  2 char: ~3,364 attempts average"
-echo "  3 char: ~195,112 attempts average"
-echo "  4 char: ~11,316,496 attempts average"
+echo "  The first prefix character sets the base: ~17 attempts for 2 to H, ~999 for K to z"
+echo "  (most addresses are 44 characters and can only start with 2 to J)"
+echo "  Prefix starting 2 to H: 1 char ~17, 2 char ~982, 3 char ~57,000, 4 char ~3.3M"
 echo ""
 echo "  Timeout: ${MAX_TIMEOUT}s per attempt"
 echo ""

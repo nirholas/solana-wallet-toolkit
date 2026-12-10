@@ -214,23 +214,44 @@ console.log(`Attempts: ${result.attempts}`);
 
 ---
 
+## 🤖 MCP Server for AI Assistants
+
+[`solana-wallet-toolkit-mcp`](https://www.npmjs.com/package/solana-wallet-toolkit-mcp) runs over stdio with no network calls and no API keys. It is registered in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.nirholas/solana-wallet-toolkit`.
+
+```bash
+claude mcp add solana-wallet -- npx -y solana-wallet-toolkit-mcp
+```
+
+Other clients (Claude Desktop, Cursor):
+
+```json
+{
+  "mcpServers": {
+    "solana-wallet": { "command": "npx", "args": ["-y", "solana-wallet-toolkit-mcp"] }
+  }
+}
+```
+
+Tools: `generate_keypair`, `generate_vanity`, `sign_message`, `verify_signature`, `validate_address`, `estimate_vanity_time`, `restore_keypair` (from a Base58 private key). Keys the tools generate are returned as text, so they enter the conversation: use them for test and throwaway wallets. Details in [mcp-server/README.md](mcp-server/README.md).
+
+---
+
 ## ⏱️ Vanity Address Time Estimates
 
-Solana addresses use Base58 encoding (58 possible characters per position).
+Expected attempts to find a match (exact odds over the 2^256 key space):
 
-| Characters | Difficulty | Est. Time (8 cores) |
-|------------|------------|---------------------|
-| 1 | 1 in 58 | Instant |
-| 2 | 1 in 3,364 | < 1 second |
-| 3 | 1 in 195,112 | ~2 seconds |
-| 4 | 1 in 11,316,496 | ~2 minutes |
-| 5 | 1 in 656,356,768 | ~2 hours |
-| 6 | 1 in 38+ billion | ~4 days |
-| 7+ | 1 in 2+ trillion | Weeks to months |
+| Length | Prefix starting `2` to `H` | Prefix starting `K` to `z` | Suffix |
+|--------|----------------------------|----------------------------|--------|
+| 1 | ~17 | ~999 | ~58 |
+| 2 | ~982 | ~57,960 | ~3,364 |
+| 3 | ~57,000 | ~3.4 million | ~195,112 |
+| 4 | ~3.3 million | ~195 million | ~11.3 million |
+| 5 | ~192 million | ~11.3 billion | ~656 million |
+| 6 | ~11.1 billion | ~656 billion | ~38 billion |
 
-**Note:** Case-insensitive matching roughly doubles your chances for letter characters.
+The first character of a prefix decides most of the cost. A Solana address is the Base58 encoding of a 32-byte public key, so about 94% of addresses are 44 characters long, and a 44-character address can only start with `2` to `J`. A prefix that starts with `K` to `z` only occurs in the rarer 43-character addresses, which makes it about 59x harder than one starting with `2` to `H` (`J` sits in between, ~70 attempts). Each leading `1` stands for a zero byte (1 in 256). After the first character, and for suffixes, each character is 1 in 58.
 
-The table assumes roughly 95,000 keys per second in total (an 8-core machine). Your speed will differ: run `--dry-run` in the Rust CLI, or the Estimate tab of the [browser tools](https://solana-wallet-toolkit.modelcontextprotocol.name/tools), to benchmark your own hardware.
+Case-insensitive matching (`--ignore-case`) accepts both spellings of each letter: that halves the work for each letter after the first, and a first letter `a` to `h` also accepts the cheap uppercase `A` to `H`. Time depends on your machine: `solana-vanity --prefix ABCD --dry-run` benchmarks this machine and prints the expected time, and the MCP tool `estimate_vanity_time` measures the server it runs on.
 
 ---
 
@@ -350,6 +371,9 @@ cd rust && cargo test
 # TypeScript tests
 cd typescript && npm test
 
+# MCP server tests (stdio, keypair/sign/verify round trip)
+cd mcp-server && npm test
+
 # Integration tests
 ./tests/integration/test_keypair_validity.sh
 ./tests/integration/test_output_compatibility.sh
@@ -415,7 +439,7 @@ Build the Rust CLI and run `./target/release/solana-vanity --prefix ABC`, or run
 
 ### How long does a vanity address take?
 
-Each extra character multiplies the work by about 58. Use the time estimate table above as a guide, and `--dry-run` to benchmark your own machine before you start.
+It depends most on the first character. Most addresses are 44 characters and can only start with `2` to `J`, so a 3-character prefix starting with `2` to `H` takes about 57,000 attempts, while one starting with `K` to `z` takes about 3.4 million. Each further character, and each suffix character, multiplies the work by 58. Run `solana-vanity --prefix ABCD --dry-run` (Rust) or the MCP tool `estimate_vanity_time` for the exact figure and the time on your machine.
 
 ### How do I use it from Claude, Cursor or another MCP client?
 
@@ -473,7 +497,7 @@ All rights reserved. See [LICENSE](LICENSE) for details.
 
 ---
 
-## 🌐 Live HTTP Deployment
+## 🌐 Hosted HTTP Market-Data Endpoint
 
 A hosted gateway at modelcontextprotocol.name exposes four market-data tools over [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http) transport, with no local installation. These are price and DeFi lookups only. The keypair, vanity, signing and verification tools listed in [mcp-server/README.md](mcp-server/README.md) run locally and are not part of the hosted endpoint, so no key material is ever sent to it.
 

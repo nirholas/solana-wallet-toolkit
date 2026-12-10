@@ -222,20 +222,20 @@ solana-keygen grind --starts-with abcd:1 --ignore-case --num-threads $(nproc)
 
 ### Time Estimates by Prefix Length
 
-Vanity address generation time grows **exponentially** with prefix length. Each additional character multiplies the average time by ~58 (the Base58 alphabet size).
+Vanity address generation time grows **exponentially** with pattern length, and for a prefix the first character matters most. About 94% of Solana addresses are 44 characters long and can only start with `2` to `J`; a prefix starting with `K` to `z` only occurs in 43-character addresses, so it is about 59x harder. Each leading `1` stands for a zero byte (1 in 256). After the first character, and for suffixes, each character multiplies the work by 58.
 
-| Prefix Length | Avg. Combinations | Estimated Time (8 cores) | With `--ignore-case` |
-|---------------|-------------------|--------------------------|----------------------|
-| 1 char        | ~58               | < 1 second               | < 1 second           |
-| 2 chars       | ~3,364            | < 1 second               | < 1 second           |
-| 3 chars       | ~195,112          | 1-5 seconds              | < 1 second           |
-| 4 chars       | ~11.3 million     | 30 sec - 2 min           | 1-5 seconds          |
-| 5 chars       | ~656 million      | 10-30 minutes            | 30 sec - 2 min       |
-| 6 chars       | ~38 billion       | 8-24 hours               | 15-45 minutes        |
-| 7 chars       | ~2.2 trillion     | 2-4 weeks                | 12-36 hours          |
-| 8 chars       | ~128 trillion     | 1-3 years                | 2-6 weeks            |
+Expected attempts:
 
-**Note**: Times are estimates and vary based on CPU speed and luck.
+| Length | Prefix starting `2` to `H` | Prefix starting `K` to `z` | Suffix |
+|--------|----------------------------|----------------------------|--------|
+| 1 | ~17 | ~999 | ~58 |
+| 2 | ~982 | ~57,960 | ~3,364 |
+| 3 | ~57,000 | ~3.4 million | ~195,112 |
+| 4 | ~3.3 million | ~195 million | ~11.3 million |
+| 5 | ~192 million | ~11.3 billion | ~656 million |
+| 6 | ~11.1 billion | ~656 billion | ~38 billion |
+
+`--ignore-case` accepts both spellings of each letter, which halves the work for each letter after the first. For the time on your machine, add `--dry-run`: the CLI benchmarks this machine and prints the expected attempts, the expected time and the chance of finishing within a given time.
 
 ### CPU Core Scaling
 

@@ -22,3 +22,11 @@ Important: keypairs are real private keys. Generate keys for real funds on an of
 
 - [solana-wallet-toolkit-mcp](https://www.npmjs.com/package/solana-wallet-toolkit-mcp): MCP server, run with `npx -y solana-wallet-toolkit-mcp`
 - [solana-vanity-ts](https://www.npmjs.com/package/solana-vanity-ts): TypeScript vanity address library and CLI
+
+## Vanity address odds
+
+- Solana addresses use Base58 (1-9, A-Z excluding I and O, a-z excluding l).
+- About 94% of addresses are 44 characters and can only start with 2 to J, so the first prefix character decides most of the cost.
+- 1-char prefix: ~17 attempts for 2 to H, ~70 for J, ~999 for K to z, 256 for 1 (a zero byte).
+- Each further prefix character, and each suffix character: x58. 3-char prefix: ~57,000 (starting 2 to H) or ~3.4 million (starting K to z).
+- `solana-vanity --prefix ABC --dry-run` and the MCP tool `estimate_vanity_time` print the exact figure and the time on the current machine.

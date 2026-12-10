@@ -25,8 +25,8 @@ cd rust && cargo build --release && cargo test
 # TypeScript library and CLI
 cd typescript && npm install && npm run build && npm test && npm run lint
 
-# MCP server (no test script; type-check and build)
-cd mcp-server && npm install && npm run typecheck && npm run build
+# MCP server: builds, then runs it over stdio and checks every tool, resource and prompt
+cd mcp-server && npm install && npm run typecheck && npm test
 
 # Website (static export to website/out)
 cd website && npm install && npx next build
@@ -48,6 +48,11 @@ for t in tests/cli/test_run_all_tests_root.sh tests/cli/test_html_no_remote_reso
 - Never commit a real private key or seed phrase. Use throwaway keys in tests.
 - The license is proprietary (all rights reserved). Do not describe the project as open source.
 - Update documentation when behavior changes. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Vanity odds come from one exact model implemented three times: `mcp-server/src/utils/vanity-odds.ts`, `typescript/src/lib/vanity-odds.ts` and `rust/src/odds.rs`. A 44-character address can only start with `2` to `J`, so prefix odds are not 1 in 58 per character. Change all three together and keep their Monte Carlo tests passing.
+- Do not quote a fixed keys-per-second figure. The MCP server and the TypeScript CLI measure the rate at runtime.
+- When an MCP tool's arguments change, update `mcp-server/README.md`, `plugins/solana-wallet-toolkit/skills/solana-wallet-tools/SKILL.md` and `website/src/app/mcp/page.tsx` in the same change.
+- Releasing the MCP server: bump `mcp-server/package.json` and both versions in `server.json` (description at most 100 characters), run `npm test`, publish to npm, then `mcp-publisher publish`.
+- `prompts/` holds the historical build prompts. They are not current documentation; do not copy claims from them.
 
 ## Terminal Management
 

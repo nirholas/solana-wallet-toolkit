@@ -17,13 +17,13 @@ The plugin starts the `solana-wallet-toolkit-mcp` npm package over stdio (`npx -
 | `sign_message` | `message` (required), `keypairId` or `privateKey` | Signs a message |
 | `verify_signature` | `message`, `signature` (Base58), `publicKey` (all required) | Verifies a signature |
 | `validate_address` | `address` (required) | Checks Solana address format |
-| `restore_keypair` | `seedPhrase` (12 or 24 words) or `privateKey` (Base58), `saveId` | Rebuilds a keypair |
+| `restore_keypair` | `privateKey` (Base58, 64 bytes), `saveId` | Rebuilds a keypair from its private key. Seed phrases are rejected |
 
 A `saveId` keeps the keypair in server memory for the session so later calls can pass `keypairId`. Nothing is written to disk.
 
 ## Secret handling
 
-`generate_keypair`, `generate_vanity` and `restore_keypair` return the secret key as text, which means it enters the conversation transcript. Treat every key made this way as exposed to anything that can read the session. Use it for throwaway wallets, tests and devnet. Do not restore a real wallet's seed phrase or private key through these tools, and never paste one into a prompt. Never print a secret key back to the user unless they asked for it.
+`generate_keypair`, `generate_vanity` and `restore_keypair` return the secret key as text, which means it enters the conversation transcript. Treat every key made this way as exposed to anything that can read the session. Use it for throwaway wallets, tests and devnet. Do not restore a real wallet's private key through these tools, and never paste one into a prompt. Never print a secret key back to the user unless they asked for it.
 
 ## Worked example
 
