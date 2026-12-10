@@ -4,7 +4,7 @@ A high-performance, secure vanity address generator for Solana written in Rust.
 
 ## Features
 
-- 🔐 **Secure**: Uses only the official Solana SDK for cryptographic operations
+- 🔐 **Secure**: Key generation and signing use the official `solana-sdk` crate (other dependencies are listed in Cargo.toml)
 - ⚡ **Fast**: Multi-threaded generation using Rayon
 - 🛡️ **Safe**: Automatic memory zeroization for sensitive data
 - 📦 **Compatible**: Output format matches Solana CLI (`solana-keygen`)

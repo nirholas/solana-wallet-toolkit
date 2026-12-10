@@ -1,7 +1,10 @@
 //! Solana Vanity Address Generator CLI
 //!
 //! A command-line tool for generating Solana vanity addresses.
-//! Uses only official Solana SDK dependencies.
+//! Key generation and signing come from the `solana-sdk` crate (which pulls in
+//! its own curve25519-dalek). The CLI itself also depends on clap, rayon,
+//! zeroize, serde, serde_json, thiserror, num_cpus, log and ctrlc, plus libc
+//! and nix on Unix. See Cargo.toml for the exact versions.
 
 use clap::Parser;
 use solana_vanity::{
@@ -39,7 +42,7 @@ type Result<T> = std::result::Result<T, CliError>;
 /// Solana Vanity Address Generator
 ///
 /// Generate Solana keypairs with custom address patterns.
-/// Uses the official Solana SDK for secure key generation.
+/// Keypairs are generated with the `solana-sdk` crate.
 #[derive(Parser, Debug)]
 #[command(name = "solana-vanity")]
 #[command(author, version, about, long_about = None)]
