@@ -1,20 +1,27 @@
-# Solana Wallet Toolkit    
+# Solana Wallet Toolkit
  
 [![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
 [![TypeScript](https://img.shields.io/badge/typescript-5.x-blue.svg)](https://www.typescriptlang.org/) 
 [![Solana](https://img.shields.io/badge/Solana-Official%20SDK-9945FF.svg)](https://solana.com/)
 
-> **Secure, auditable toolkit for Solana wallet generation and vanity addresses — using only official Solana Labs libraries.**
+> **Secure, auditable toolkit for Solana wallet generation and vanity addresses, using only official Solana Labs libraries.**
+
+Solana Wallet Toolkit is a set of offline tools for generating Solana keypairs and vanity addresses: a multi-threaded Rust CLI, a TypeScript library and CLI ([`solana-vanity-ts`](https://www.npmjs.com/package/solana-vanity-ts)), shell scripts around `solana-keygen`, and an MCP server ([`solana-wallet-toolkit-mcp`](https://www.npmjs.com/package/solana-wallet-toolkit-mcp)) that lets AI assistants generate keypairs and vanity addresses, sign and verify messages, and validate addresses.
+
+```bash
+npx -y solana-vanity-ts --prefix So          # TypeScript CLI
+claude mcp add solana-wallet -- npx -y solana-wallet-toolkit-mcp   # MCP server for Claude Code
+```
 
 ### 🔑 Key Features
 
-- **Vanity Address Generation** — Generate addresses with custom prefixes/suffixes
-- **Multi-threaded Search** — Parallel generation using all CPU cores
-- **Rust & TypeScript** — High-performance Rust CLI + Node.js library
-- **Secure File Output** — Keypairs saved with 0600 permissions
-- **Solana CLI Compatible** — Output format works with `solana` CLI tools
-- **100% Offline** — No network calls, fully air-gappable
-- **Auditable Code** — Clean, documented source code
+- **Vanity Address Generation**: Generate addresses with custom prefixes/suffixes
+- **Multi-threaded Search**: Parallel generation using all CPU cores
+- **Rust & TypeScript**: High-performance Rust CLI + Node.js library
+- **Secure File Output**: Keypairs saved with 0600 permissions
+- **Solana CLI Compatible**: Output format works with `solana` CLI tools
+- **100% Offline**: No network calls, fully air-gappable
+- **Auditable Code**: Clean, documented source code
 
 ---
 
@@ -50,7 +57,7 @@ All cryptographic operations (Ed25519 key generation, signing) are handled by th
 
 ### Non-Cryptographic Dependencies
 
-These standard libraries handle CLI, parallelism, and file I/O — **none touch private keys**:
+These standard libraries handle CLI, parallelism, and file I/O; **none touch private keys**:
 
 | Package | Purpose | Used By |
 |---------|---------|---------|
@@ -61,11 +68,11 @@ These standard libraries handle CLI, parallelism, and file I/O — **none touch 
 
 ### Security Best Practices
 
-1. **Run offline** — Disconnect from the internet when generating wallets
-2. **Audit the code** — The source is public, verify it yourself
+1. **Run offline**: Disconnect from the internet when generating wallets
+2. **Audit the code**: The source is public, verify it yourself
 3. **Never share private keys or keypair files**
-4. **Store secrets securely** — Use hardware wallets for significant funds
-5. **Verify file permissions** — Keypair files should be `0600` (owner read/write only)
+4. **Store secrets securely**: Use hardware wallets for significant funds
+5. **Verify file permissions**: Keypair files should be `0600` (owner read/write only)
 
 ---
 
@@ -184,23 +191,44 @@ console.log(`Attempts: ${result.attempts}`);
 
 ---
 
+## 🤖 MCP Server for AI Assistants
+
+[`solana-wallet-toolkit-mcp`](https://www.npmjs.com/package/solana-wallet-toolkit-mcp) runs over stdio with no network calls and no API keys. It is registered in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.nirholas/solana-wallet-toolkit`.
+
+```bash
+claude mcp add solana-wallet -- npx -y solana-wallet-toolkit-mcp
+```
+
+Other clients (Claude Desktop, Cursor):
+
+```json
+{
+  "mcpServers": {
+    "solana-wallet": { "command": "npx", "args": ["-y", "solana-wallet-toolkit-mcp"] }
+  }
+}
+```
+
+Tools: `generate_keypair`, `generate_vanity`, `sign_message`, `verify_signature`, `validate_address`, `estimate_vanity_time`, `restore_keypair` (from a Base58 private key). Keys the tools generate are returned as text, so they enter the conversation: use them for test and throwaway wallets. Details in [mcp-server/README.md](mcp-server/README.md).
+
+---
+
 ## ⏱️ Vanity Address Time Estimates
 
-Solana addresses use Base58 encoding (58 possible characters per position).
+Expected attempts to find a match (exact odds over the 2^256 key space):
 
-| Characters | Difficulty | Est. Time (8 cores) |
-|------------|------------|---------------------|
-| 1 | 1 in 58 | Instant |
-| 2 | 1 in 3,364 | < 1 second |
-| 3 | 1 in 195,112 | ~2 seconds |
-| 4 | 1 in 11,316,496 | ~2 minutes |
-| 5 | 1 in 656,356,768 | ~2 hours |
-| 6 | 1 in 38+ billion | ~4 days |
-| 7+ | 1 in 2+ trillion | Weeks to months |
+| Length | Prefix starting `2` to `H` | Prefix starting `K` to `z` | Suffix |
+|--------|----------------------------|----------------------------|--------|
+| 1 | ~17 | ~999 | ~58 |
+| 2 | ~982 | ~57,960 | ~3,364 |
+| 3 | ~57,000 | ~3.4 million | ~195,112 |
+| 4 | ~3.3 million | ~195 million | ~11.3 million |
+| 5 | ~192 million | ~11.3 billion | ~656 million |
+| 6 | ~11.1 billion | ~656 billion | ~38 billion |
 
-**Note:** Case-insensitive matching roughly doubles your chances for letter characters.
+The first character of a prefix decides most of the cost. A Solana address is the Base58 encoding of a 32-byte public key, so about 94% of addresses are 44 characters long, and a 44-character address can only start with `2` to `J`. A prefix that starts with `K` to `z` only occurs in the rarer 43-character addresses, which makes it about 59x harder than one starting with `2` to `H` (`J` sits in between, ~70 attempts). Each leading `1` stands for a zero byte (1 in 256). After the first character, and for suffixes, each character is 1 in 58.
 
-Times depend on your hardware. The Rust implementation typically achieves 50,000-100,000+ keys/second per thread.
+Case-insensitive matching (`--ignore-case`) accepts both spellings of each letter: that halves the work for each letter after the first, and a first letter `a` to `h` also accepts the cheap uppercase `A` to `H`. Time depends on your machine: `solana-vanity --prefix ABCD --dry-run` benchmarks this machine and prints the expected time, and the MCP tool `estimate_vanity_time` measures the server it runs on.
 
 ---
 
@@ -274,7 +302,7 @@ solana-wallet-toolkit/
 
 ### Output Format
 
-Keypairs are saved in Solana CLI JSON format — a JSON array of 64 bytes:
+Keypairs are saved in Solana CLI JSON format: a JSON array of 64 bytes:
 - Bytes 0-31: Ed25519 secret key seed
 - Bytes 32-63: Public key
 
@@ -306,14 +334,17 @@ This format is compatible with `solana config set --keypair` and other Solana CL
 ## 🧪 Testing
 
 ```bash
-# Run all tests
-./run-all-tests.sh
+# CLI tests in tests/cli (needs the Solana CLI)
+make test
 
 # Rust tests
 cd rust && cargo test
 
 # TypeScript tests
 cd typescript && npm test
+
+# MCP server tests (stdio, keypair/sign/verify round trip)
+cd mcp-server && npm test
 
 # Integration tests
 ./tests/integration/test_keypair_validity.sh
@@ -356,6 +387,42 @@ fs.writeFileSync('keypair.json', json, { mode: 0o600 });
 
 ---
 
+## ❓ FAQ
+
+### What is Solana Wallet Toolkit?
+
+Offline tools for generating Solana keypairs and vanity addresses (addresses that start or end with characters you choose): a Rust CLI, a TypeScript library and CLI, shell scripts around `solana-keygen`, and an MCP server for AI assistants.
+
+### Which cryptography libraries does it use?
+
+Only official Solana Labs packages: `solana-sdk` in Rust, `@solana/web3.js` in TypeScript and `solana-keygen` in the shell scripts. The toolkit code adds the CLI and pattern matching.
+
+### Does it need the internet?
+
+No. Generation, signing and verification make no network calls, so you can run them on an air-gapped machine.
+
+### How long does a vanity address take?
+
+It depends most on the first character. Most addresses are 44 characters and can only start with `2` to `J`, so a 3-character prefix starting with `2` to `H` takes about 57,000 attempts, while one starting with `K` to `z` takes about 3.4 million. Each further character, and each suffix character, multiplies the work by 58. Run `solana-vanity --prefix ABCD --dry-run` (Rust) or the MCP tool `estimate_vanity_time` for the exact figure and the time on your machine.
+
+### Can the MCP server restore a wallet from a seed phrase?
+
+No. `restore_keypair` takes a Base58-encoded 64-byte private key and rejects seed phrases; recover those with `solana-keygen recover`. Do not paste a real wallet's keys into an AI conversation.
+
+### Is the output compatible with the Solana CLI?
+
+Yes. Keypairs are written as the Solana CLI JSON array of 64 bytes, with `0600` file permissions.
+
+### Is it safe for real funds?
+
+The project is published for educational and research use, with no warranty. Audit the code, generate offline, and use a hardware wallet for significant funds.
+
+### What is the license?
+
+All rights reserved. See [LICENSE](LICENSE).
+
+---
+
 ## 📜 License
 
 All rights reserved. See [LICENSE](LICENSE) for details.
@@ -364,13 +431,13 @@ All rights reserved. See [LICENSE](LICENSE) for details.
 
 ## 👤 Author
 
-**nich** — [@nichxbt](https://x.com/nichxbt) — [github.com/nirholas](https://github.com/nirholas)
+**nich**, [@nichxbt](https://x.com/nichxbt), [github.com/nirholas](https://github.com/nirholas)
 
 ---
 
 ## 🔗 Related Projects
 
-- **[ethereum-wallet-toolkit](https://github.com/nirholas/ethereum-wallet-toolkit)** — Similar toolkit for Ethereum
+- **[ethereum-wallet-toolkit](https://github.com/nirholas/ethereum-wallet-toolkit)**: Similar toolkit for Ethereum
 
 ---
 
@@ -398,9 +465,9 @@ All rights reserved. See [LICENSE](LICENSE) for details.
 
 ---
 
-## 🌐 Live HTTP Deployment
+## 🌐 Hosted HTTP Market-Data Endpoint
 
-**Solana Wallet Toolkit** is deployed and accessible over HTTP via [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http) transport — no local installation required.
+The [modelcontextprotocol.name](https://modelcontextprotocol.name) gateway serves a hosted [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http) endpoint under this repo's name. It exposes 4 read-only Solana market-data tools, not the wallet tools above: key generation and signing only run locally, through the stdio server.
 
 **Endpoint:**
 ```
@@ -409,7 +476,7 @@ https://modelcontextprotocol.name/mcp/solana-wallet-toolkit
 
 ### Connect from any MCP Client
 
-Add to your MCP client configuration (Claude Desktop, Cursor, SperaxOS, etc.):
+Add to your MCP client configuration (Claude Desktop, Cursor, etc.):
 
 ```json
 {
@@ -462,12 +529,7 @@ curl -X POST https://modelcontextprotocol.name/mcp/solana-wallet-toolkit \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-### Also Available On
-
-- **[SperaxOS](https://github.com/nirholas/SperaxOS)** - source for the MCP marketplace. The hosted marketplace is offline while hosting is being migrated.
-- **All 27 MCP servers** — See the full catalog at [modelcontextprotocol.name](https://modelcontextprotocol.name)
-
-> Powered by [modelcontextprotocol.name](https://modelcontextprotocol.name) — the open MCP HTTP gateway
+> Powered by [modelcontextprotocol.name](https://modelcontextprotocol.name), the open MCP HTTP gateway.
 
 ## Documentation
 

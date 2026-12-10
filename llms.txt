@@ -1,6 +1,6 @@
 # Solana Wallet Toolkit
 
-> Secure, auditable toolkit for Solana wallet generation and vanity addresses — using only official Solana Labs libraries.
+> Secure, auditable toolkit for Solana wallet generation and vanity addresses, using only official Solana Labs libraries.
 
 ## Critical Security Notice
 
@@ -42,15 +42,14 @@ Keypairs are stored as JSON arrays of 64 bytes:
 
 ## Vanity Address Generation
 
-Solana addresses use Base58 (58 characters: 1-9, A-Z excluding O, a-z excluding l).
+Solana addresses use Base58 (58 characters: 1-9, A-Z excluding I and O, a-z excluding l).
 
-Difficulty estimates:
-- 1 char: 1 in 58 (instant)
-- 2 chars: 1 in 3,364 (<1 sec)
-- 3 chars: 1 in 195,112 (~2 sec)
-- 4 chars: 1 in 11,316,496 (~2 min)
-- 5 chars: 1 in 656,356,768 (~2 hours)
-- 6 chars: 1 in 38+ billion (~4 days)
+Expected attempts (exact odds over the 2^256 key space):
+- About 94% of addresses are 44 characters and can only start with 2 to J, so the first prefix character decides most of the cost.
+- 1-char prefix: ~17 attempts for 2 to H, ~70 for J, ~999 for K to z, 256 for 1 (a zero byte).
+- Each further prefix character, and each suffix character: x58.
+- 3-char prefix: ~57,000 (starting 2 to H) or ~3.4 million (starting K to z). 3-char suffix: ~195,112.
+- `solana-vanity --prefix ABC --dry-run` and the MCP tool `estimate_vanity_time` print the exact figure and the time on the current machine.
 
 ## Project Structure
 

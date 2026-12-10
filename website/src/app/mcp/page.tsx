@@ -8,7 +8,7 @@ export default function MCPPage() {
     { name: 'verify_signature', desc: 'Verify a message signature' },
     { name: 'validate_address', desc: 'Validate a Solana address format' },
     { name: 'estimate_vanity_time', desc: 'Estimate time to find a vanity address' },
-    { name: 'restore_keypair', desc: 'Restore keypair from seed phrase or private key' },
+    { name: 'restore_keypair', desc: 'Restore a keypair from its Base58 64-byte private key' },
   ];
 
   const resources = [
@@ -39,9 +39,7 @@ export default function MCPPage() {
         </h2>
         <div className="space-y-4">
           <pre className="p-4 bg-dark-900 border border-border rounded font-mono text-xs text-muted-foreground overflow-x-auto">
-{`cd mcp-server
-npm install
-npm run build`}
+{`npx -y solana-wallet-toolkit-mcp`}
           </pre>
         </div>
       </section>
@@ -60,8 +58,8 @@ npm run build`}
 {`{
   "mcpServers": {
     "solana-wallet": {
-      "command": "node",
-      "args": ["/path/to/mcp-server/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "solana-wallet-toolkit-mcp"]
     }
   }
 }`}
@@ -162,7 +160,7 @@ npm run build`}
       {/* Protocol */}
       <section>
         <div className="p-4 border border-border rounded-lg bg-dark-800/30 text-xs text-muted-foreground">
-          <p>Protocol version: <code className="text-white font-mono">2024-11-05</code></p>
+          <p>Published on npm as <code className="text-white font-mono">solana-wallet-toolkit-mcp</code>. The protocol version is negotiated by the official MCP SDK.</p>
           <p className="mt-1">
             <Link href="https://github.com/nirholas/solana-wallet-toolkit/tree/main/mcp-server" target="_blank" className="text-solana hover:underline">
               View source on GitHub ↗

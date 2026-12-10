@@ -1,22 +1,30 @@
-# solana-wallet-toolkit Development Guidelines
+# AGENTS.md
 
-> ☀️ Solana Development Toolkit ⚒️Official Solana Labs libraries 🔑 Vanity Address Generation — custom wallet addresses, OG names on the blockchain 😎 Multi-threaded Search 🔍 Parallel generation using all CPU cores 💨 Rust & TypeScript, Node.js ⛓
+Guidance for AI coding agents working in solana-wallet-toolkit: a toolkit for generating Solana keypairs and vanity addresses with the official Solana libraries, in Rust, TypeScript, shell and as an MCP server.
 
-## Project Overview
+## Layout
 
-solana-wallet-toolkit is built with TypeScript. See the README for full documentation.
+| Path | What it is | Check |
+|------|------------|-------|
+| `rust/` | Multi-threaded vanity CLI (rayon, one worker per CPU core) | `cd rust && cargo test && cargo clippy` |
+| `typescript/` | `solana-vanity-ts` library and CLI on npm | `cd typescript && npm run build && npx jest` |
+| `mcp-server/` | `solana-wallet-toolkit-mcp` MCP server on npm, registered as `io.github.nirholas/solana-wallet-toolkit` | `cd mcp-server && npm test` |
+| `scripts/` | Shell wrappers around `solana-keygen` (generate, batch, verify) | `make test` |
+| `tests/cli/` | Shell tests run by `make test` | `make test-repeat` runs them 10 times |
+| `website/` | Next.js documentation site | `cd website && npm run build` |
+| `plugins/` | Agent skill describing the MCP tools | keep its tool table in step with `mcp-server/src/handlers/tools.ts` |
+| `server.json` | MCP Registry entry; its versions must equal `mcp-server/package.json` | checked by `mcp-server/test/server.test.mjs` |
+| `prompts/` | Historical build prompts. Not current documentation; do not copy claims from it |  |
 
-### Terminal Management
+## Rules
 
-- **Always use background terminals** (`isBackground: true`) for every command so a terminal ID is returned
-- **Always kill the terminal** after the command completes, whether it succeeds or fails — never leave terminals open
-- Do not reuse foreground shell sessions — stale sessions block future terminal operations in Codespaces
-- In GitHub Codespaces, agent-spawned terminals may be hidden — they still work. Do not assume a terminal is broken if you cannot see it
-- If a terminal appears unresponsive, kill it and create a new one rather than retrying in the same terminal
+- Keys never touch disk or logs inside the MCP server, and resources never return a secret key. Keep it that way.
+- Vanity odds come from one exact model, implemented three times: `mcp-server/src/utils/vanity-odds.ts`, `typescript/src/lib/vanity-odds.ts` and `rust/src/odds.rs`. A 44-character address can only start with `2` to `J`, so prefix odds are not 1 in 58 per character. Change all three together, and keep the Monte Carlo tests passing.
+- Do not quote a fixed keys-per-second figure. The MCP server and TypeScript CLI measure the rate at runtime.
+- Bug fixes start with a failing test beside the module's existing tests.
+- When a tool's arguments change, update `mcp-server/README.md`, `plugins/solana-wallet-toolkit/skills/solana-wallet-tools/SKILL.md` and `website/src/app/mcp/page.tsx` in the same change.
+- Releasing the MCP server: bump `mcp-server/package.json` and both versions in `server.json`, run `npm test`, publish to npm, then publish `server.json` with `mcp-publisher`.
 
 ## Contributing
 
-- Follow the existing code style
-- Test changes before submitting PRs
-- Update documentation when adding features
-- See [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).

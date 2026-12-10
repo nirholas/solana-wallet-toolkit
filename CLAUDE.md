@@ -1,11 +1,5 @@
 # solana-wallet-toolkit
 
-> ☀️ Solana Development Toolkit ⚒️Official Solana Labs libraries 🔑 Vanity Address Generation — custom wallet addresses, OG names on the blockchain 😎 Multi-threaded Search 🔍 Parallel generation using all CPU cores 💨 Rust & TypeScript, Node.js ⛓
+The agent guide for this repository is [AGENTS.md](AGENTS.md): layout, the check to run in each package, and the rules for keys, vanity odds and releases.
 
-### Terminal Management
-
-- **Always use background terminals** (`isBackground: true`) for every command so a terminal ID is returned
-- **Always kill the terminal** after the command completes, whether it succeeds or fails — never leave terminals open
-- Do not reuse foreground shell sessions — stale sessions block future terminal operations in Codespaces
-- In GitHub Codespaces, agent-spawned terminals may be hidden — they still work. Do not assume a terminal is broken if you cannot see it
-- If a terminal appears unresponsive, kill it and create a new one rather than retrying in the same terminal
+@AGENTS.md

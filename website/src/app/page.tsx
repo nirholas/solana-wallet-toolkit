@@ -276,8 +276,9 @@ export default function HomePage() {
             Vanity Address Difficulty
           </h2>
           <p className="text-muted-foreground max-w-xl mx-auto">
-            Solana addresses use Base58 encoding (58 characters per position).
-            Longer patterns take exponentially more time.
+            Expected attempts per pattern. Most Solana addresses are 44
+            characters and can only start with 2 to J, so a prefix starting
+            with K to z is about 59x harder. Each further character is 58x.
           </p>
         </motion.div>
 
@@ -294,27 +295,30 @@ export default function HomePage() {
                   Characters
                 </th>
                 <th className="px-4 py-3 text-left text-xs text-muted-foreground font-medium uppercase">
-                  Difficulty
+                  Prefix 2 to H
                 </th>
                 <th className="px-4 py-3 text-left text-xs text-muted-foreground font-medium uppercase">
-                  Est. Time (8 cores)
+                  Prefix K to z
+                </th>
+                <th className="px-4 py-3 text-left text-xs text-muted-foreground font-medium uppercase">
+                  Suffix
                 </th>
               </tr>
             </thead>
             <tbody className="font-mono">
               {[
-                ['1', '1 in 58', 'Instant'],
-                ['2', '1 in 3,364', '< 1 second'],
-                ['3', '1 in 195,112', '~2 seconds'],
-                ['4', '1 in 11,316,496', '~2 minutes'],
-                ['5', '1 in 656,356,768', '~2 hours'],
-                ['6', '1 in 38+ billion', '~4 days'],
-                ['7+', '1 in 2+ trillion', 'Weeks+'],
-              ].map(([chars, diff, time]) => (
+                ['1', '~17', '~999', '~58'],
+                ['2', '~982', '~57,960', '~3,364'],
+                ['3', '~57,000', '~3.4M', '~195,112'],
+                ['4', '~3.3M', '~195M', '~11.3M'],
+                ['5', '~192M', '~11.3B', '~656M'],
+                ['6', '~11.1B', '~656B', '~38B'],
+              ].map(([chars, early, late, suffix]) => (
                 <tr key={chars} className="border-b border-border/50 hover:bg-dark-700/30">
                   <td className="px-4 py-2.5 text-solana font-semibold">{chars}</td>
-                  <td className="px-4 py-2.5 text-muted-foreground">{diff}</td>
-                  <td className="px-4 py-2.5 text-white">{time}</td>
+                  <td className="px-4 py-2.5 text-white">{early}</td>
+                  <td className="px-4 py-2.5 text-muted-foreground">{late}</td>
+                  <td className="px-4 py-2.5 text-muted-foreground">{suffix}</td>
                 </tr>
               ))}
             </tbody>

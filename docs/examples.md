@@ -145,7 +145,7 @@ solana-wallet-toolkit/
 
 ```bash
 # Run all tests
-./run-all-tests.sh
+make test        # shell CLI generation and verification tests
 
 # Rust tests
 cd rust && cargo test

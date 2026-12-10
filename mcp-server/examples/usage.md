@@ -100,7 +100,7 @@
   "params": {
     "name": "restore_keypair",
     "arguments": {
-      "seedPhrase": "word1 word2 ... word12",
+      "privateKey": "<Base58-encoded 64-byte private key>",
       "saveId": "restored-wallet"
     }
   }

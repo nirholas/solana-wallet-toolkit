@@ -28,8 +28,9 @@ async function main(): Promise<void> {
 
   // Show difficulty estimate
   const estimated = generator.getEstimatedAttempts();
-  console.log(`Expected attempts: ~${estimated.toLocaleString()}`);
-  console.log(`Estimated time: ${generator.getTimeEstimate(15000)}\n`);
+  console.log(`Expected attempts: ~${Math.round(estimated).toLocaleString()}`);
+  // About 1,000-2,000 keys/sec on one core; `solana-vanity-ts info` measures your machine.
+  console.log(`Estimated time: ${generator.getTimeEstimate(1500)}\n`);
 
   // Generate the address
   const result = await generator.generate();
