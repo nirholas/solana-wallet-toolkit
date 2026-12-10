@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
-
 :root {
   --bg: #000000;
   --fg: #ffffff;
@@ -115,7 +113,7 @@ input:focus, textarea:focus, select:focus {
 
 /* Mono text */
 .font-mono {
-  font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
 }
 
 /* Animated border */

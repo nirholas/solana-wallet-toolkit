@@ -1,0 +1,5 @@
+Contact: https://github.com/nirholas/solana-wallet-toolkit/security/advisories/new
+Expires: 2027-06-30T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://solana-wallet-toolkit.modelcontextprotocol.name/.well-known/security.txt
+Policy: https://github.com/nirholas/solana-wallet-toolkit/blob/main/SECURITY.md
