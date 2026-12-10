@@ -1,82 +1,24 @@
 # Solana Wallet Toolkit
 
-> Secure, auditable toolkit for Solana wallet generation and vanity addresses — using only official Solana Labs libraries.
+> Solana Wallet Toolkit is a set of tools for generating Solana keypairs and vanity addresses, signing and verifying messages, and validating addresses. It ships a Rust CLI, a TypeScript CLI and library, shell scripts, browser tools and an MCP server. Key generation uses solana-sdk (Rust) and @solana/web3.js (TypeScript). The source is public but proprietary (all rights reserved, see LICENSE).
 
-## Critical Security Notice
+Important: keypairs are real private keys. Generate keys for real funds on an offline machine, and prefer a hardware wallet for significant balances. The MCP server returns secret keys in its tool results, which puts them in the AI assistant's conversation, so use it for throwaway keys.
 
-This toolkit uses ONLY official Solana Labs libraries:
-- Rust: solana-sdk (https://github.com/solana-labs/solana)
-- TypeScript: @solana/web3.js (https://github.com/solana-labs/solana-web3.js)
-- Shell: solana-keygen CLI
+## Site
 
-NO third-party cryptographic code is used. All key generation uses Ed25519 from official packages.
+- [Wallet tools](https://solana-wallet-toolkit.modelcontextprotocol.name/tools): generate, vanity search, batch, restore, sign, verify, validate, Base58 converter and difficulty estimator, all running in the browser
+- [Documentation](https://solana-wallet-toolkit.modelcontextprotocol.name/docs): install, CLI flags, output format and security practices
+- [MCP server](https://solana-wallet-toolkit.modelcontextprotocol.name/mcp): the seven tools, resources and prompts, and client configuration
+- [Code examples](https://solana-wallet-toolkit.modelcontextprotocol.name/examples): Rust and TypeScript snippets
 
-## Quick Reference
+## Repository
 
-### Rust Key Generation
-```rust
-use solana_sdk::signer::keypair::Keypair;
-use solana_sdk::signature::Signer;
+- [README](https://github.com/nirholas/solana-wallet-toolkit#readme): overview, install, usage and FAQ
+- [Full context for agents](https://solana-wallet-toolkit.modelcontextprotocol.name/llms-full.txt): architecture, file layout, commands and rules
+- [MCP server README](https://github.com/nirholas/solana-wallet-toolkit/blob/main/mcp-server/README.md): tools and configuration
+- [Security policy](https://github.com/nirholas/solana-wallet-toolkit/blob/main/SECURITY.md): how to report a vulnerability
 
-let keypair = Keypair::new();
-let address = keypair.pubkey().to_string(); // Base58 address
-let secret = keypair.to_bytes(); // 64 bytes: [seed(32) | pubkey(32)]
-```
+## Packages
 
-### TypeScript Key Generation
-```typescript
-import { Keypair } from '@solana/web3.js';
-
-const keypair = Keypair.generate();
-const address = keypair.publicKey.toBase58();
-const secret = keypair.secretKey; // Uint8Array(64)
-```
-
-### Solana CLI Format
-Keypairs are stored as JSON arrays of 64 bytes:
-```json
-[174,47,154,16,202,193,206,113,199,190,53,133,169,175,31,56,...]
-```
-- Bytes 0-31: Ed25519 secret key seed
-- Bytes 32-63: Public key
-
-## Vanity Address Generation
-
-Solana addresses use Base58 (58 characters: 1-9, A-Z excluding O, a-z excluding l).
-
-Difficulty estimates:
-- 1 char: 1 in 58 (instant)
-- 2 chars: 1 in 3,364 (<1 sec)
-- 3 chars: 1 in 195,112 (~2 sec)
-- 4 chars: 1 in 11,316,496 (~2 min)
-- 5 chars: 1 in 656,356,768 (~2 hours)
-- 6 chars: 1 in 38+ billion (~4 days)
-
-## Project Structure
-
-- rust/ - High-performance Rust implementation (solana-sdk)
-- typescript/ - Node.js implementation (@solana/web3.js)
-- scripts/ - Shell scripts wrapping solana-keygen
-- tools/ - Verification utilities
-- tests/ - Test suites
-
-## Important Files
-
-- rust/Cargo.toml - Rust dependencies
-- typescript/package.json - Node.js dependencies
-- rust/src/generator.rs - Core Rust generation logic
-- typescript/src/lib/generator.ts - Core TS generation logic
-
-## Security Features
-
-1. Memory zeroization (zeroize crate)
-2. File permissions 0600
-3. RNG quality verification
-4. No network calls (fully offline)
-5. Auditable, publicly available source code
-
-## Links
-
-- Repository: https://github.com/nirholas/solana-wallet-toolkit
-- Author: https://github.com/nirholas
-- Full documentation: https://raw.githubusercontent.com/nirholas/solana-wallet-toolkit/main/llms-full.txt
+- [solana-wallet-toolkit-mcp](https://www.npmjs.com/package/solana-wallet-toolkit-mcp): MCP server, run with `npx -y solana-wallet-toolkit-mcp`
+- [solana-vanity-ts](https://www.npmjs.com/package/solana-vanity-ts): TypeScript vanity address library and CLI

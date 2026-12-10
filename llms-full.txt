@@ -1,163 +1,66 @@
-# Solana Wallet Toolkit - Full Context
+# Solana Wallet Toolkit: full context
 
-This file provides comprehensive context for AI assistants working with this codebase.
+> Solana Wallet Toolkit is a set of tools for generating Solana keypairs and vanity addresses, signing and verifying messages, and validating addresses. This file gives AI assistants the context needed to work with the repository at https://github.com/nirholas/solana-wallet-toolkit and the site at https://solana-wallet-toolkit.modelcontextprotocol.name.
 
-## Project Overview
+## What is in the repository
 
-A secure toolkit for generating Solana wallets and vanity addresses using ONLY official Solana Labs libraries. No third-party cryptographic dependencies.
+| Path | What it is |
+|------|------------|
+| rust/ | `solana-vanity` CLI and library. Parallel vanity search with rayon, on solana-sdk. |
+| typescript/ | `solana-vanity-ts` CLI and library on @solana/web3.js. |
+| scripts/ | Shell wrappers around `solana-keygen grind` and keypair verification. |
+| mcp-server/ | MCP server (`solana-wallet-toolkit-mcp`) with seven tools. |
+| website/ | Next.js static export served at the site above. Tools run in the browser. |
+| plugins/, .claude-plugin/ | Claude Code plugin that starts the MCP server with `npx -y solana-wallet-toolkit-mcp`. |
+| tests/, docs/run-all-tests.sh | Shell, integration, fuzz and stress tests, and a runner. |
+| security/, tools/ | Security checklists and keypair verification utilities. |
 
-## Official Libraries Only
+## Libraries and what touches keys
 
-| Implementation | Library | Maintainer |
-|----------------|---------|------------|
-| Rust | solana-sdk | Solana Labs |
-| TypeScript | @solana/web3.js | Solana Labs |
-| Shell | solana-keygen | Solana Labs |
+- Rust: `solana-sdk` 1.18 generates and signs. It depends on the dalek curve crates internally.
+- TypeScript: `@solana/web3.js` generates keypairs. It depends on @noble/curves internally.
+- Shell: `solana-keygen grind` from the Solana CLI.
+- The browser vanity worker, the browser sign and verify tools, and the MCP server also use `tweetnacl` directly, and the MCP server uses `bs58`.
+- Rust crates that do not handle keys: clap, rayon, serde, serde_json, thiserror, num_cpus, log, ctrlc, libc and nix. `zeroize` wipes secret bytes.
 
-## Architecture
+## Network behavior
 
-### Rust Implementation (rust/)
+No code in rust/, typescript/, mcp-server/ or the browser tools makes network requests. `@solana/web3.js` includes an RPC `Connection` class, and the toolkit never constructs one. Browser pages are fetched from the site once, and a service worker caches them for later visits.
 
-Entry point: src/main.rs
-Core modules:
-- generator.rs - Parallel key generation using rayon
-- matcher.rs - Pattern matching (prefix/suffix/case-insensitive)
-- output.rs - File output in Solana CLI format
-- security.rs - Memory zeroization, RNG verification
+## Output format
 
-Key generation flow:
-1. Parse CLI args with clap
-2. Spawn rayon thread pool
-3. Each thread: generate Keypair::new() via solana-sdk
-4. Check if pubkey matches pattern
-5. On match: save to JSON, zeroize memory
+Keypairs are saved as a Solana CLI JSON file: an array of 64 bytes, the 32 byte Ed25519 seed followed by the 32 byte public key. Files are created with mode 0600 on Unix. Load one with `solana config set --keypair keypair.json`.
 
-### TypeScript Implementation (typescript/)
+## Vanity address difficulty
 
-Entry point: src/index.ts
-Core modules:
-- lib/generator.ts - Key generation using @solana/web3.js
-- lib/matcher.ts - Pattern matching
-- lib/output.ts - File output
-- lib/security.ts - Security utilities
+Solana addresses are Base58 (no 0, O, I or l). Each extra character multiplies the work by 58, and case-insensitive matching improves the odds for letters. A prefix of 4 characters is about 1 in 11.3 million, 5 characters about 1 in 656 million.
 
-Key generation flow:
-1. Parse CLI args
-2. Loop: Keypair.generate() via @solana/web3.js
-3. Check if publicKey.toBase58() matches pattern
-4. On match: save secretKey array to JSON
+## Commands
 
-### Shell Scripts (scripts/)
-
-Wrappers around `solana-keygen grind` CLI tool.
-- generate-vanity.sh - Single address
-- batch-generate.sh - Multiple from file
-- verify-keypair.sh - Verify keypair file
-
-## Solana Address Format
-
-- Algorithm: Ed25519
-- Address encoding: Base58
-- Address length: 32-44 characters
-- Secret key: 64 bytes [seed(32) | pubkey(32)]
-
-Base58 alphabet: 123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz
-(Note: no 0, O, I, l to avoid confusion)
-
-## File Format
-
-Solana CLI compatible JSON array of 64 bytes:
-```json
-[174,47,154,16,202,193,206,113,...]
-```
-
-Load with: `solana config set --keypair keypair.json`
-
-## Non-Cryptographic Dependencies
-
-These DO NOT touch private keys:
-
-Rust:
-- clap: CLI parsing
-- rayon: Parallelism
-- serde/serde_json: JSON serialization
-- zeroize: Secure memory clearing
-- thiserror: Error handling
-- log: Logging
-- num_cpus: CPU detection
-- libc/nix: Unix permissions
-
-TypeScript:
-- commander: CLI parsing
-- chalk: Terminal colors
-
-## Security Checklist
-
-✅ Uses official Solana Labs cryptographic libraries only
-✅ Memory zeroization after key use
-✅ File permissions set to 0600
-✅ No network calls (fully offline capable)
-✅ RNG quality verification
-✅ Source available and auditable
-
-## Common Operations
-
-### Generate vanity address (Rust)
 ```bash
-cd rust && cargo run --release -- --prefix ABC
-```
+# Rust CLI
+cd rust && cargo build --release && ./target/release/solana-vanity --prefix ABC
 
-### Generate vanity address (TypeScript)
-```bash
-cd typescript && npx ts-node src/index.ts --prefix ABC
-```
+# TypeScript CLI
+cd typescript && npm install && npm run build && node dist/index.js --prefix ABC
 
-### Generate vanity address (Shell)
-```bash
+# Shell (needs the Solana CLI)
 ./scripts/generate-vanity.sh ABC
+
+# MCP server
+npx -y solana-wallet-toolkit-mcp
 ```
 
-### Verify keypair
-```bash
-cd tools && npx ts-node verify-keypair.ts ../output/keypair.json
-```
+Tests: `cd rust && cargo test`, `cd typescript && npm test`, `./docs/run-all-tests.sh`.
 
-## Testing
+## MCP server tools
 
-```bash
-# Rust
-cd rust && cargo test
+`generate_keypair`, `generate_vanity`, `sign_message`, `verify_signature`, `validate_address`, `estimate_vanity_time`, `restore_keypair`. Seed phrase recovery is not supported by `restore_keypair`; it accepts a Base58 private key. Generated keys can be held in memory under a `saveId` and are zeroed on shutdown. Tool results that create or restore a keypair include the secret key.
 
-# TypeScript
-cd typescript && npm test
+## Rules for contributors and agents
 
-# Integration
-./tests/integration/test_keypair_validity.sh
-```
-
-## AI Assistant Guidelines
-
-When modifying this codebase:
-1. NEVER add non-official cryptographic dependencies
-2. Ensure all key material is zeroized after use
-3. Maintain Solana CLI output format compatibility
-4. Keep file permissions at 0600
-5. Test across all implementations (Rust, TS, Shell)
-
-Approved official dependencies:
-- Rust: solana-sdk (solana-labs/solana)
-- TypeScript: @solana/web3.js (solana-labs/solana-web3.js)
-- Shell: solana-keygen CLI
-
-DO NOT add: web3.py, solders, or any third-party crypto libraries.
-
-## Repository
-
-- URL: https://github.com/nirholas/solana-wallet-toolkit
-- Language: TypeScript
-- License: Proprietary (all rights reserved, see LICENSE)
-- Author: nirholas
-
-## Contributing
-
-Contributions are welcome. See CONTRIBUTING.md for guidelines.
+1. Keep key generation on solana-sdk and @solana/web3.js. Do not add other key generation code.
+2. Zeroize key material after use where the language allows it.
+3. Keep the Solana CLI output format and 0600 file permissions.
+4. Add no network calls to the key-handling code.
+5. License: proprietary, all rights reserved (see LICENSE). Do not describe the project as open source.
