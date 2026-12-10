@@ -129,19 +129,23 @@ describe('VanityGenerator', () => {
   });
 
   describe('getEstimatedAttempts', () => {
+    // 'A' can start a 44-character address, so it is far commoner than 1 in 58.
     it('should return correct estimate for single char prefix', () => {
       const generator = new VanityGenerator({ prefix: 'A' });
-      expect(generator.getEstimatedAttempts()).toBe(58);
+      expect(generator.getEstimatedAttempts()).toBeGreaterThan(16);
+      expect(generator.getEstimatedAttempts()).toBeLessThan(18);
     });
 
     it('should return correct estimate for two char prefix', () => {
-      const generator = new VanityGenerator({ prefix: 'AA' });
-      expect(generator.getEstimatedAttempts()).toBe(58 * 58);
+      const one = new VanityGenerator({ prefix: 'A' }).getEstimatedAttempts();
+      const two = new VanityGenerator({ prefix: 'AA' }).getEstimatedAttempts();
+      expect(two / one).toBeCloseTo(58, 0);
     });
 
     it('should return correct estimate for prefix + suffix', () => {
+      const prefixOnly = new VanityGenerator({ prefix: 'A' }).getEstimatedAttempts();
       const generator = new VanityGenerator({ prefix: 'A', suffix: 'z' });
-      expect(generator.getEstimatedAttempts()).toBe(58 * 58);
+      expect(generator.getEstimatedAttempts()).toBeCloseTo(prefixOnly * 58, 6);
     });
   });
 

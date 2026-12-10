@@ -34,6 +34,7 @@
 pub mod config;
 pub mod generator;
 pub mod matcher;
+pub mod odds;
 pub mod output;
 pub mod security;
 

@@ -1,7 +1,7 @@
 {
   "name": "solana-vanity-ts",
-  "version": "0.1.0",
-  "description": "TypeScript Solana vanity address generator - Educational implementation using @solana/web3.js",
+  "version": "0.1.1",
+  "description": "Solana vanity address generator and library for Node.js, built on @solana/web3.js, with exact odds and time estimates for any prefix or suffix.",
   "main": "dist/lib/index.js",
   "types": "dist/lib/index.d.ts",
   "exports": {
@@ -31,14 +31,19 @@
   },
   "keywords": [
     "solana",
+    "vanity-address",
     "vanity",
-    "address",
     "keypair",
-    "cryptocurrency",
-    "blockchain",
-    "web3"
+    "wallet",
+    "ed25519",
+    "base58",
+    "solana-web3",
+    "address-generator",
+    "cli",
+    "web3",
+    "typescript"
   ],
-  "author": "",
+  "author": "nich (https://github.com/nirholas)",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://solana-wallet-toolkit.modelcontextprotocol.name",
   "bugs": {
@@ -46,7 +51,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/nirholas/solana-wallet-toolkit",
+    "url": "git+https://github.com/nirholas/solana-wallet-toolkit.git",
     "directory": "typescript"
   },
   "engines": {

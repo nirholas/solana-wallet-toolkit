@@ -47,9 +47,17 @@ export async function handleReadResource(
     };
   }
 
-  // Parse the path - remove leading // from pathname
-  const path = url.pathname.replace(/^\/\//, '');
-  const segments = path.split('/').filter((s) => s.length > 0);
+  // solana://config parses with "config" as the host and an empty path, and
+  // solana://keypair/abc as host "keypair" with path "/abc".
+  const segments = [url.host, ...url.pathname.split('/')]
+    .filter((s) => s.length > 0)
+    .map((s) => {
+      try {
+        return decodeURIComponent(s);
+      } catch {
+        return s;
+      }
+    });
 
   if (segments.length === 0) {
     return {

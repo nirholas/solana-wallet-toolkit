@@ -149,34 +149,14 @@ impl GeneratorConfig {
 
     /// Estimate the number of attempts needed to find a match
     ///
-    /// For a prefix of length n, the probability of a random address matching is:
-    /// - Case-sensitive: (1/58)^n
-    /// - Case-insensitive: approximately (1/34)^n (depends on pattern)
+    /// Uses the exact odds of the pattern (see [`crate::odds`]): the first character of a
+    /// prefix matters far more than 1 in 58 suggests, and each leading '1' costs 1 in 256.
     ///
-    /// Returns the expected number of attempts (50% probability of success)
+    /// Returns the median number of attempts (50% probability of success), which is
+    /// ln(2) times the mean of the geometric distribution.
     pub fn estimate_attempts(&self) -> u64 {
-        let (prefix_len, suffix_len, case_insensitive) = match &self.match_target {
-            MatchTarget::Prefix { pattern, case_insensitive } => {
-                (pattern.len(), 0, *case_insensitive)
-            }
-            MatchTarget::Suffix { pattern, case_insensitive } => {
-                (0, pattern.len(), *case_insensitive)
-            }
-            MatchTarget::Both { prefix, suffix, case_insensitive } => {
-                (prefix.len(), suffix.len(), *case_insensitive)
-            }
-        };
-
-        // Base probability for each position
-        let base: f64 = if case_insensitive { 34.0 } else { 58.0 };
-
-        // Total pattern length
-        let total_len = prefix_len + suffix_len;
-
-        // Expected attempts = base^total_len * ln(2) for 50% success probability
-        let expected = base.powi(total_len as i32) * 0.693;
-
-        expected as u64
+        let probability = crate::odds::match_probability(&self.match_target);
+        (std::f64::consts::LN_2 / probability) as u64
     }
 
     /// Estimate the time to find a match based on generation rate
@@ -276,9 +256,9 @@ mod tests {
             pattern: "A".to_string(),
             case_insensitive: false,
         });
-        // For 1 character, expected attempts ≈ 58 * ln(2) ≈ 40
+        // 'A' starts about 1 in 16.9 addresses, so the median is ln(2) * 16.9, about 11.
         let attempts = config.estimate_attempts();
-        assert!(attempts > 30 && attempts < 50);
+        assert_eq!(attempts, 11);
     }
 
     #[test]

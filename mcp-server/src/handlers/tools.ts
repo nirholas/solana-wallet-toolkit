@@ -5,7 +5,6 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { ServerState, ToolDefinition } from '../types/index.js';
 
-// Tool definitions - Agent 2 will implement these
 export const TOOLS: ToolDefinition[] = [
   {
     name: 'generate_keypair',
@@ -42,8 +41,14 @@ export const TOOLS: ToolDefinition[] = [
         },
         timeout: {
           type: 'number',
-          description: 'Maximum time in seconds to search',
+          description: 'Maximum time in seconds to search (1 to 300)',
+          minimum: 1,
+          maximum: 300,
           default: 60,
+        },
+        saveId: {
+          type: 'string',
+          description: 'Optional ID to save the keypair for later reference',
         },
       },
       required: [],
@@ -131,24 +136,20 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     name: 'restore_keypair',
-    description: 'Restore a keypair from seed phrase or private key',
+    description: 'Restore a keypair from its Base58-encoded 64-byte private key',
     inputSchema: {
       type: 'object',
       properties: {
-        seedPhrase: {
-          type: 'string',
-          description: '12 or 24 word BIP39 seed phrase',
-        },
         privateKey: {
           type: 'string',
-          description: 'Base58-encoded private key',
+          description: 'Base58-encoded 64-byte private key',
         },
         saveId: {
           type: 'string',
           description: 'Optional ID to save the keypair',
         },
       },
-      required: [],
+      required: ['privateKey'],
     },
   },
 ];

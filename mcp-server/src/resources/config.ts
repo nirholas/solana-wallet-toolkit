@@ -1,11 +1,13 @@
-import { ServerState, ResourceResult, MCP_VERSION } from '../types/index.js';
+import { createRequire } from 'node:module';
+import { ServerState, ResourceResult } from '../types/index.js';
+
+const pkg = createRequire(import.meta.url)('../../package.json') as { version: string };
 
 /**
  * Server configuration interface
  */
 interface ServerConfig {
   version: string;
-  mcpVersion: string;
   capabilities: {
     tools: string[];
     resources: string[];
@@ -16,12 +18,13 @@ interface ServerConfig {
     startedAt: string;
   };
   security: {
-    privateKeyExposure: 'never';
+    privateKeysLogged: false;
+    privateKeysWrittenToDisk: false;
+    resourcesExposePrivateKeys: false;
     inputValidation: 'strict';
     memoryZeroization: 'on_shutdown';
   };
   performance: {
-    vanityKeysPerSecond: number;
     maxVanityTimeout: number;
   };
 }
@@ -35,8 +38,7 @@ const SERVER_START_TIME = new Date().toISOString();
  */
 export function readConfigResource(state: ServerState): ResourceResult {
   const config: ServerConfig = {
-    version: '1.0.0',
-    mcpVersion: MCP_VERSION,
+    version: pkg.version,
     capabilities: {
       tools: [
         'generate_keypair',
@@ -59,12 +61,14 @@ export function readConfigResource(state: ServerState): ResourceResult {
       startedAt: SERVER_START_TIME,
     },
     security: {
-      privateKeyExposure: 'never',
+      privateKeysLogged: false,
+      privateKeysWrittenToDisk: false,
+      resourcesExposePrivateKeys: false,
       inputValidation: 'strict',
       memoryZeroization: 'on_shutdown',
     },
     performance: {
-      vanityKeysPerSecond: 15000,
+      // Keys per second depend on the machine; estimate_vanity_time measures it live.
       maxVanityTimeout: 300,
     },
   };

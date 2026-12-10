@@ -140,7 +140,7 @@ export class VanityGenerator {
         throw new VanityError(
           VanityErrorType.MAX_ATTEMPTS_REACHED,
           `Maximum attempts (${this.options.maxAttempts.toLocaleString()}) reached without finding a match. ` +
-            `Expected attempts: ~${estimatedAttempts.toLocaleString()}. Try increasing max attempts or using a shorter pattern.`,
+            `Expected attempts: ~${Math.round(estimatedAttempts).toLocaleString()}. Try increasing max attempts or using a shorter pattern.`,
           {
             maxAttempts: this.options.maxAttempts,
             estimatedAttempts,

@@ -5,6 +5,7 @@
  */
 
 import { ValidationResult, VanityError, VanityErrorType } from './types';
+import { expectedAttempts } from './vanity-odds';
 
 /**
  * The Base58 alphabet used by Solana (and Bitcoin).
@@ -182,7 +183,10 @@ export function validateVanityInput(prefix?: string, suffix?: string): void {
 
 /**
  * Estimates the expected number of attempts to find an address with the given pattern.
- * This is based on probability theory: each character reduces the probability by ~1/58.
+ *
+ * Prefix odds are exact over the 2^256 key space: most addresses are 44 characters and can
+ * only start with '2' to 'J', and each leading '1' needs a zero byte, so the first character
+ * matters far more than 1 in 58 suggests. Suffix odds are 1 in 58 per character.
  *
  * @param prefix - The prefix pattern (optional)
  * @param suffix - The suffix pattern (optional)
@@ -190,23 +194,16 @@ export function validateVanityInput(prefix?: string, suffix?: string): void {
  * @returns Estimated number of attempts (expected value)
  */
 export function estimateAttempts(prefix?: string, suffix?: string, ignoreCase?: boolean): number {
-  let effectiveLength = 0;
-
+  const opts: { prefix?: string; suffix?: string; caseInsensitive: boolean } = {
+    caseInsensitive: ignoreCase === true,
+  };
   if (prefix !== undefined) {
-    effectiveLength += prefix.length;
+    opts.prefix = prefix;
   }
-
   if (suffix !== undefined) {
-    effectiveLength += suffix.length;
+    opts.suffix = suffix;
   }
-
-  // Base58 has 58 characters
-  // With case-insensitive matching, we effectively have fewer distinct patterns
-  // For simplicity, we approximate case-insensitive as having ~34 distinct patterns
-  // (roughly 10 digits + 24 unique letters)
-  const alphabetSize = ignoreCase === true ? 34 : 58;
-
-  return Math.pow(alphabetSize, effectiveLength);
+  return expectedAttempts(opts);
 }
 
 /**
