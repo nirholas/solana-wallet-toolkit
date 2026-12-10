@@ -40,9 +40,14 @@
   ],
   "author": "",
   "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://solana-wallet-toolkit.modelcontextprotocol.name",
+  "bugs": {
+    "url": "https://github.com/nirholas/solana-wallet-toolkit/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/nirholas/solana-wallet-toolkit"
+    "url": "https://github.com/nirholas/solana-wallet-toolkit",
+    "directory": "typescript"
   },
   "engines": {
     "node": "^22.20.0 || >=24.5.0"

@@ -1,5 +1,6 @@
 {
   "name": "solana-wallet-toolkit-mcp",
+  "mcpName": "io.github.nirholas/solana-wallet-toolkit",
   "version": "0.1.0",
   "description": "Model Context Protocol server exposing Solana keypair, vanity address, signing and verification tools",
   "type": "module",
@@ -24,9 +25,11 @@
     "keypair"
   ],
   "license": "SEE LICENSE IN ../LICENSE",
+  "homepage": "https://solana-wallet-toolkit.modelcontextprotocol.name/mcp",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nirholas/solana-wallet-toolkit"
+    "url": "https://github.com/nirholas/solana-wallet-toolkit",
+    "directory": "mcp-server"
   },
   "bugs": {
     "url": "https://github.com/nirholas/solana-wallet-toolkit/issues"
