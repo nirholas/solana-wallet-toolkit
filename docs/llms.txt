@@ -1,0 +1,32 @@
+# Solana Wallet Toolkit
+
+> Solana Wallet Toolkit is a set of tools for generating Solana keypairs and vanity addresses, signing and verifying messages, and validating addresses. It ships a Rust CLI, a TypeScript CLI and library, shell scripts, browser tools and an MCP server. Key generation uses solana-sdk (Rust) and @solana/web3.js (TypeScript). The source is public but proprietary (all rights reserved, see LICENSE).
+
+Important: keypairs are real private keys. Generate keys for real funds on an offline machine, and prefer a hardware wallet for significant balances. The MCP server returns secret keys in its tool results, which puts them in the AI assistant's conversation, so use it for throwaway keys.
+
+## Site
+
+- [Wallet tools](https://solana-wallet-toolkit.modelcontextprotocol.name/tools): generate, vanity search, batch, restore, sign, verify, validate, Base58 converter and difficulty estimator, all running in the browser
+- [Documentation](https://solana-wallet-toolkit.modelcontextprotocol.name/docs): install, CLI flags, output format and security practices
+- [MCP server](https://solana-wallet-toolkit.modelcontextprotocol.name/mcp): the seven tools, resources and prompts, and client configuration
+- [Code examples](https://solana-wallet-toolkit.modelcontextprotocol.name/examples): Rust and TypeScript snippets
+
+## Repository
+
+- [README](https://github.com/nirholas/solana-wallet-toolkit#readme): overview, install, usage and FAQ
+- [Full context for agents](https://solana-wallet-toolkit.modelcontextprotocol.name/llms-full.txt): architecture, file layout, commands and rules
+- [MCP server README](https://github.com/nirholas/solana-wallet-toolkit/blob/main/mcp-server/README.md): tools and configuration
+- [Security policy](https://github.com/nirholas/solana-wallet-toolkit/blob/main/SECURITY.md): how to report a vulnerability
+
+## Packages
+
+- [solana-wallet-toolkit-mcp](https://www.npmjs.com/package/solana-wallet-toolkit-mcp): MCP server, run with `npx -y solana-wallet-toolkit-mcp`
+- [solana-vanity-ts](https://www.npmjs.com/package/solana-vanity-ts): TypeScript vanity address library and CLI
+
+## Vanity address odds
+
+- Solana addresses use Base58 (1-9, A-Z excluding I and O, a-z excluding l).
+- About 94% of addresses are 44 characters and can only start with 2 to J, so the first prefix character decides most of the cost.
+- 1-char prefix: ~17 attempts for 2 to H, ~70 for J, ~999 for K to z, 256 for 1 (a zero byte).
+- Each further prefix character, and each suffix character: x58. 3-char prefix: ~57,000 (starting 2 to H) or ~3.4 million (starting K to z).
+- `solana-vanity --prefix ABC --dry-run` and the MCP tool `estimate_vanity_time` print the exact figure and the time on the current machine.
