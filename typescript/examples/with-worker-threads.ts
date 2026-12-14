@@ -13,7 +13,6 @@
 
 import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
 import { cpus } from 'os';
-import * as path from 'path';
 import { VanityGenerator, saveKeypair } from '../src/lib';
 import type { GenerationResult, VanityOptions } from '../src/lib/types';
 

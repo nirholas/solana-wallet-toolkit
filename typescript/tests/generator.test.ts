@@ -123,7 +123,7 @@ describe('VanityGenerator', () => {
       const result = await generator.generate();
 
       // Verify the keypair is valid by reconstructing it
-      const keypair = Keypair.fromSecretKey(result.secretKey);
+      const keypair = await Keypair.fromSecretKey(result.secretKey);
       expect(keypair.publicKey.toBase58()).toBe(result.publicKey);
     });
   });
@@ -176,7 +176,7 @@ describe('VanityGenerator', () => {
       expect(result.secretKey.length).toBe(64);
 
       // Verify keypair
-      const keypair = Keypair.fromSecretKey(result.secretKey);
+      const keypair = await Keypair.fromSecretKey(result.secretKey);
       expect(keypair.publicKey.toBase58()).toBe(result.publicKey);
     });
 

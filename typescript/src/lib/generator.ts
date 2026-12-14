@@ -112,8 +112,8 @@ export class VanityGenerator {
     // eslint-disable-next-line no-constant-condition
     while (true) {
       // Generate a new random keypair
-      // Note: Keypair.generate() uses crypto.randomBytes internally
-      const keypair = Keypair.generate();
+      // Note: Keypair.generate() uses the WebCrypto CSPRNG internally (async since web3.js 3)
+      const keypair = await Keypair.generate();
       const address = keypair.publicKey.toBase58();
       attempts++;
 

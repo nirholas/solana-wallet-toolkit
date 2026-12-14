@@ -175,24 +175,24 @@ SECURITY NOTE:
 /**
  * Keys per second this machine generates, measured over a short warmed-up run.
  */
-function measureKeysPerSecond(): number {
-  const run = (ms: number): number => {
+async function measureKeysPerSecond(): Promise<number> {
+  const run = async (ms: number): Promise<number> => {
     const start = performance.now();
     let n = 0;
     while (performance.now() - start < ms) {
-      Keypair.generate().publicKey.toBase58();
+      (await Keypair.generate()).publicKey.toBase58();
       n++;
     }
     return n / ((performance.now() - start) / 1000);
   };
-  run(150);
+  await run(150);
   return run(400);
 }
 
 /**
  * Displays general information about vanity address generation.
  */
-function displayInfo(): void {
+async function displayInfo(): Promise<void> {
   console.log('\nVanity Address Generation Information');
   console.log('=====================================\n');
 
@@ -204,7 +204,7 @@ function displayInfo(): void {
   console.log(`  ${BASE58_ALPHABET}\n`);
   console.log('  Excluded: 0 (zero), O (uppercase o), I (uppercase i), l (lowercase L)\n');
 
-  const rate = measureKeysPerSecond();
+  const rate = await measureKeysPerSecond();
   console.log(
     `Difficulty Estimates (at ~${formatNumber(Math.round(rate))} attempts/sec, measured now):`
   );
@@ -238,7 +238,7 @@ function displayInfo(): void {
 /**
  * Validates a pattern and displays the result.
  */
-function validatePattern(pattern: string): void {
+async function validatePattern(pattern: string): Promise<void> {
   console.log(`\nValidating pattern: "${pattern}"\n`);
 
   try {
@@ -249,7 +249,9 @@ function validatePattern(pattern: string): void {
     const attempts = estimateAttempts(pattern);
     console.log('Difficulty:');
     console.log(`  Expected attempts: ~${formatNumber(Math.round(attempts))}`);
-    console.log(`  Estimated time: ${formatTimeEstimate(attempts, measureKeysPerSecond())}\n`);
+    console.log(
+      `  Estimated time: ${formatTimeEstimate(attempts, await measureKeysPerSecond())}\n`
+    );
   } catch (error) {
     if (error instanceof VanityError) {
       console.log(`Pattern is invalid:\n  ${error.message}\n`);
@@ -328,7 +330,7 @@ async function runGenerator(options: CommandOptions): Promise<void> {
   // Calculate and display difficulty estimate
   const estimated = estimateAttempts(prefix, suffix, options.ignoreCase);
   console.log(`  Expected attempts: ~${formatNumber(Math.round(estimated))}`);
-  console.log(`  Estimated time: ${formatTimeEstimate(estimated, measureKeysPerSecond())}`);
+  console.log(`  Estimated time: ${formatTimeEstimate(estimated, await measureKeysPerSecond())}`);
   console.log('');
 
   console.log('Generating vanity address...');
@@ -472,12 +474,12 @@ async function main(): Promise<void> {
   }
 
   if (options.info) {
-    displayInfo();
+    await displayInfo();
     process.exit(0);
   }
 
   if (options.validate !== undefined) {
-    validatePattern(options.validate);
+    await validatePattern(options.validate);
     process.exit(0);
   }
 

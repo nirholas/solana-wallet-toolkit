@@ -82,7 +82,7 @@ async function verifyKeypair(
   }
 
   // 5. Can construct Keypair from data
-  const keypairCheck = checkKeypairConstruction(filePath);
+  const keypairCheck = await checkKeypairConstruction(filePath);
   checks.push(keypairCheck.check);
   if (!keypairCheck.check.passed || !keypairCheck.keypair) {
     return { passed: false, checks };
@@ -108,7 +108,7 @@ async function verifyKeypair(
   }
 
   // 9. Can sign and verify a message
-  const signVerifyCheck = checkSignAndVerify(keypair);
+  const signVerifyCheck = await checkSignAndVerify(keypair);
   checks.push(signVerifyCheck);
 
   const allPassed = checks.every((c) => c.passed);
@@ -225,12 +225,14 @@ function checkKeyFormat(filePath: string): CheckResult {
   }
 }
 
-function checkKeypairConstruction(filePath: string): { check: CheckResult; keypair?: Keypair } {
+async function checkKeypairConstruction(
+  filePath: string
+): Promise<{ check: CheckResult; keypair?: Keypair }> {
   try {
     const content = fs.readFileSync(filePath, 'utf-8');
     const data = JSON.parse(content);
     const secretKey = Uint8Array.from(data);
-    const keypair = Keypair.fromSecretKey(secretKey);
+    const keypair = await Keypair.fromSecretKey(secretKey);
 
     return {
       check: {
@@ -327,11 +329,11 @@ function checkSuffix(keypair: Keypair, expectedSuffix: string): CheckResult {
   }
 }
 
-function checkSignAndVerify(keypair: Keypair): CheckResult {
+async function checkSignAndVerify(keypair: Keypair): Promise<CheckResult> {
   try {
     // Verify by reconstructing keypair from secret key and checking public key matches
     // This proves the keypair is valid and internally consistent
-    const reconstructed = Keypair.fromSecretKey(keypair.secretKey);
+    const reconstructed = await Keypair.fromSecretKey(keypair.secretKey);
     const keysMatch = reconstructed.publicKey.equals(keypair.publicKey);
 
     if (keysMatch) {

@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- Upgraded `@solana/web3.js` to 3.x in the TypeScript library, the MCP server and the website. `Keypair.generate()`, `Keypair.fromSecretKey()` and `Keypair.fromSeed()` are now async, so every call site awaits them. The public `solana-vanity-ts` API was already async and is unchanged.
+- TypeScript 7 builds the TypeScript library, the MCP server and the website. TypeScript 7 has no compiler API yet, so in `typescript/` and `website/` the `typescript` package is an alias for `@typescript/typescript6`, which ts-jest, ts-node, typescript-eslint and Next.js type checking still need, and `tsc` runs TypeScript 7 from `@typescript/native`.
+- `typescript/` uses `moduleResolution: nodenext` because TypeScript 7 removed `node10`. Its output is still CommonJS.
+- The website and the root package now use React 19.
+
 ## [solana-wallet-toolkit-mcp 0.1.1, solana-vanity-ts 0.1.1] - 2026-12-10
 
 ### Fixed

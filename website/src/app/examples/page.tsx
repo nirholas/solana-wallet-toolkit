@@ -74,7 +74,7 @@ fn main() {
     title: 'TypeScript: Basic Generation',
     code: `import { Keypair } from '@solana/web3.js';
 
-const keypair = Keypair.generate();
+const keypair = await Keypair.generate();
 console.log('Address:', keypair.publicKey.toBase58());
 console.log('Secret key:', JSON.stringify(Array.from(keypair.secretKey)));`,
   },
@@ -84,10 +84,10 @@ console.log('Secret key:', JSON.stringify(Array.from(keypair.secretKey)));`,
     title: 'TypeScript: Vanity Address',
     code: `import { Keypair } from '@solana/web3.js';
 
-function findVanity(prefix: string): Keypair {
+async function findVanity(prefix: string): Promise<Keypair> {
   let attempts = 0;
   while (true) {
-    const kp = Keypair.generate();
+    const kp = await Keypair.generate();
     attempts++;
     if (kp.publicKey.toBase58().startsWith(prefix)) {
       console.log(\`Found in \${attempts} attempts\`);
@@ -96,7 +96,7 @@ function findVanity(prefix: string): Keypair {
   }
 }
 
-const wallet = findVanity('So1');
+const wallet = await findVanity('So1');
 console.log('Address:', wallet.publicKey.toBase58());`,
   },
   {
@@ -106,7 +106,7 @@ console.log('Address:', wallet.publicKey.toBase58());`,
     code: `import { Keypair } from '@solana/web3.js';
 import * as nacl from 'tweetnacl';
 
-const keypair = Keypair.generate();
+const keypair = await Keypair.generate();
 const message = new TextEncoder().encode('Hello, Solana!');
 
 // Sign
@@ -128,7 +128,7 @@ import * as fs from 'fs';
 
 // From JSON file (Solana CLI format)
 const secretKey = JSON.parse(fs.readFileSync('wallet.json', 'utf-8'));
-const keypair = Keypair.fromSecretKey(new Uint8Array(secretKey));
+const keypair = await Keypair.fromSecretKey(new Uint8Array(secretKey));
 console.log('Restored address:', keypair.publicKey.toBase58());`,
   },
   {

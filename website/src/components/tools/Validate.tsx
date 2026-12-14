@@ -84,7 +84,7 @@ export function ValidateKeypair() {
   >([]);
   const [publicKey, setPublicKey] = useState('');
 
-  function validate() {
+  async function validate() {
     const results: Array<{ name: string; passed: boolean; message: string }> = [];
     setPublicKey('');
 
@@ -140,7 +140,7 @@ export function ValidateKeypair() {
       const secretKey = new Uint8Array(arr);
       let keypair: Keypair;
       try {
-        keypair = Keypair.fromSecretKey(secretKey);
+        keypair = await Keypair.fromSecretKey(secretKey);
         results.push({
           name: 'Keypair Construction',
           passed: true,
@@ -268,13 +268,13 @@ export function VerifyKeyAddressPair() {
   } | null>(null);
   const [error, setError] = useState('');
 
-  function verify() {
+  async function verify() {
     setError('');
     setResult(null);
     try {
       const arr = JSON.parse(keyJson);
       const secretKey = new Uint8Array(arr);
-      const keypair = Keypair.fromSecretKey(secretKey);
+      const keypair = await Keypair.fromSecretKey(secretKey);
       const derived = keypair.publicKey.toBase58();
       setResult({ match: derived === expectedAddress, derived });
     } catch (e: any) {

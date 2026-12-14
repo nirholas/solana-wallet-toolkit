@@ -16,13 +16,13 @@ export function SignMessage() {
   } | null>(null);
   const [error, setError] = useState('');
 
-  function sign() {
+  async function sign() {
     setError('');
     setResult(null);
     try {
       const secretKeyArray = JSON.parse(keyJson);
       const secretKey = new Uint8Array(secretKeyArray);
-      const keypair = Keypair.fromSecretKey(secretKey);
+      const keypair = await Keypair.fromSecretKey(secretKey);
 
       const messageBytes = new TextEncoder().encode(message);
       const signature = nacl.sign.detached(messageBytes, keypair.secretKey);

@@ -46,7 +46,7 @@ export function BatchGenerator() {
     const batchSize = 100;
     const target = count;
 
-    function search() {
+    async function search() {
       if (!runningRef.current || found.length >= target) {
         runningRef.current = false;
         setRunning(false);
@@ -57,7 +57,7 @@ export function BatchGenerator() {
 
       for (let i = 0; i < batchSize; i++) {
         attempts++;
-        const keypair = Keypair.generate();
+        const keypair = await Keypair.generate();
         const address = keypair.publicKey.toBase58();
 
         if (matchesPattern(address, prefix, suffix, ignoreCase)) {

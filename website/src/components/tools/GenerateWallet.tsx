@@ -10,8 +10,8 @@ export function GenerateWallet() {
     secretKey: string;
   } | null>(null);
 
-  function generate() {
-    const keypair = Keypair.generate();
+  async function generate() {
+    const keypair = await Keypair.generate();
     const address = keypair.publicKey.toBase58();
     const secretKey = JSON.stringify(Array.from(keypair.secretKey));
     setResult({ address, secretKey });

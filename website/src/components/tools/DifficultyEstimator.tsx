@@ -38,13 +38,13 @@ export function DifficultyEstimator() {
     setBenchmarking(true);
 
     // Defer to next frame so UI updates
-    setTimeout(() => {
+    setTimeout(async () => {
       const benchmarkDuration = 1000;
       const startTime = performance.now();
       let count = 0;
 
       while (performance.now() - startTime < benchmarkDuration) {
-        Keypair.generate();
+        await Keypair.generate();
         count++;
       }
 

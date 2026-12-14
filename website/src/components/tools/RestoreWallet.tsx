@@ -15,7 +15,7 @@ export function RestoreWallet() {
   } | null>(null);
   const [base58Error, setBase58Error] = useState('');
 
-  function restoreFromJson() {
+  async function restoreFromJson() {
     setJsonError('');
     setJsonResult(null);
     try {
@@ -24,14 +24,14 @@ export function RestoreWallet() {
       if (arr.length !== 64)
         throw new Error(`Expected 64 bytes, got ${arr.length}`);
       const secretKey = new Uint8Array(arr);
-      const keypair = Keypair.fromSecretKey(secretKey);
+      const keypair = await Keypair.fromSecretKey(secretKey);
       setJsonResult({ address: keypair.publicKey.toBase58() });
     } catch (e: any) {
       setJsonError(e.message || 'Invalid input');
     }
   }
 
-  function restoreFromBase58() {
+  async function restoreFromBase58() {
     setBase58Error('');
     setBase58Result(null);
     try {
@@ -40,7 +40,7 @@ export function RestoreWallet() {
       const decoded = bs58.decode(base58Input);
       if (decoded.length !== 64)
         throw new Error(`Expected 64 bytes, got ${decoded.length}`);
-      const keypair = Keypair.fromSecretKey(decoded);
+      const keypair = await Keypair.fromSecretKey(decoded);
       setBase58Result({
         address: keypair.publicKey.toBase58(),
         secretKey: JSON.stringify(Array.from(keypair.secretKey)),

@@ -404,8 +404,8 @@ std::fs::write("keypair.json", json)?;
 ```typescript
 import { Keypair } from '@solana/web3.js';
 
-// Generate random keypair
-const keypair = Keypair.generate();
+// Generate random keypair (async since @solana/web3.js 3)
+const keypair = await Keypair.generate();
 console.log('Address:', keypair.publicKey.toBase58());
 
 // Save to file

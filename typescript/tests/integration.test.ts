@@ -134,7 +134,7 @@ describe('Integration Tests', () => {
       }
 
       // Should be usable with Solana Keypair.fromSecretKey
-      const keypair = Keypair.fromSecretKey(new Uint8Array(parsed));
+      const keypair = await Keypair.fromSecretKey(new Uint8Array(parsed));
       expect(keypair.publicKey.toBase58()).toBe(result.publicKey);
     });
   });
@@ -227,7 +227,7 @@ describe('Integration Tests', () => {
       expect(result.publicKey.toLowerCase().startsWith('a')).toBe(true);
 
       // Verify keypair validity
-      const keypair = Keypair.fromSecretKey(result.secretKey);
+      const keypair = await Keypair.fromSecretKey(result.secretKey);
       expect(keypair.publicKey.toBase58()).toBe(result.publicKey);
 
       // Save and reload

@@ -40,7 +40,7 @@ import { Keypair } from '@solana/web3.js';
 import * as fs from 'fs';
 
 const keypairData = JSON.parse(fs.readFileSync('tests/fixtures/valid-keypairs/test-keypair-1.json', 'utf-8'));
-const keypair = Keypair.fromSecretKey(Uint8Array.from(keypairData));
+const keypair = await Keypair.fromSecretKey(Uint8Array.from(keypairData));
 ```
 
 ### Loading test keypairs (Rust)

@@ -6,6 +6,7 @@
 import { execFileSync } from 'child_process';
 import { join } from 'path';
 import pkg from '../package.json';
+import * as lib from '../src/lib';
 
 describe('package entry', () => {
   it('points main and exports at the library barrel, not the CLI', () => {
@@ -15,8 +16,6 @@ describe('package entry', () => {
   });
 
   it('exposes the documented programmatic API from the library barrel', () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const lib = require('../src/lib');
     expect(typeof lib.VanityGenerator).toBe('function');
     expect(typeof lib.saveKeypair).toBe('function');
   });

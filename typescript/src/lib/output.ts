@@ -149,8 +149,8 @@ export async function verifyKeypairFile(
     }
 
     // Additionally verify by reconstructing keypair and checking public key
-    const keypairFromFile = Keypair.fromSecretKey(new Uint8Array(parsedArray as number[]));
-    const keypairFromExpected = Keypair.fromSecretKey(expectedSecretKey);
+    const keypairFromFile = await Keypair.fromSecretKey(new Uint8Array(parsedArray as number[]));
+    const keypairFromExpected = await Keypair.fromSecretKey(expectedSecretKey);
 
     return keypairFromFile.publicKey.equals(keypairFromExpected.publicKey);
   } catch {
@@ -188,7 +188,7 @@ export async function loadKeypair(filePath: string): Promise<Keypair> {
       }
     }
 
-    return Keypair.fromSecretKey(new Uint8Array(parsedArray as number[]));
+    return await Keypair.fromSecretKey(new Uint8Array(parsedArray as number[]));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new VanityError(VanityErrorType.FILE_ERROR, `Failed to load keypair: ${message}`, {

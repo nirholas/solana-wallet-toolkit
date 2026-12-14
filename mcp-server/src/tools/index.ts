@@ -72,7 +72,7 @@ async function handleGenerateKeypair(
   const { saveId } = parsed.data;
 
   // Generate using official Solana library
-  const keypair = Keypair.generate();
+  const keypair = await Keypair.generate();
   const publicKey = keypair.publicKey.toBase58();
   const secretKeyBase58 = bs58.encode(keypair.secretKey);
   const keypairArray = JSON.stringify(Array.from(keypair.secretKey));
@@ -140,7 +140,7 @@ async function handleGenerateVanity(
 
   while (Date.now() - startTime < timeoutMs) {
     attempts++;
-    const keypair = Keypair.generate();
+    const keypair = await Keypair.generate();
     const address = keypair.publicKey.toBase58();
     const checkAddress = caseInsensitive ? address.toLowerCase() : address;
 
@@ -243,7 +243,7 @@ async function handleSignMessage(
         };
       }
       secretKey = decoded;
-      const keypair = Keypair.fromSecretKey(secretKey);
+      const keypair = await Keypair.fromSecretKey(secretKey);
       publicKeyStr = keypair.publicKey.toBase58();
     } else {
       return {
@@ -435,21 +435,25 @@ const EstimateVanityTimeSchema = z.object({
 });
 
 /** Keys per second this process generates and checks, measured over a short run. */
-function measureKeysPerSecond(prefix: string, suffix: string, caseInsensitive: boolean): number {
+async function measureKeysPerSecond(
+  prefix: string,
+  suffix: string,
+  caseInsensitive: boolean
+): Promise<number> {
   const p = caseInsensitive ? prefix.toLowerCase() : prefix;
   const s = caseInsensitive ? suffix.toLowerCase() : suffix;
-  const run = (ms: number) => {
+  const run = async (ms: number): Promise<number> => {
     const start = performance.now();
     let n = 0;
     while (performance.now() - start < ms) {
-      const address = Keypair.generate().publicKey.toBase58();
+      const address = (await Keypair.generate()).publicKey.toBase58();
       const check = caseInsensitive ? address.toLowerCase() : address;
       check.startsWith(p) && check.endsWith(s);
       n++;
     }
     return n / ((performance.now() - start) / 1000);
   };
-  run(150); // warm the JIT so the measured run reflects a long search
+  await run(150); // warm the JIT so the measured run reflects a long search
   return run(400);
 }
 
@@ -489,7 +493,7 @@ async function handleEstimateVanityTime(
     };
   }
 
-  const keysPerSecond = measureKeysPerSecond(prefix ?? '', suffix ?? '', caseInsensitive);
+  const keysPerSecond = await measureKeysPerSecond(prefix ?? '', suffix ?? '', caseInsensitive);
   const seconds = (attempts: number) => attempts / keysPerSecond;
 
   const formatTime = (secs: number): string => {
@@ -596,7 +600,7 @@ async function handleRestoreKeypair(
         isError: true,
       };
     }
-    const keypair = Keypair.fromSecretKey(decoded);
+    const keypair = await Keypair.fromSecretKey(decoded);
 
     const publicKey = keypair.publicKey.toBase58();
 
