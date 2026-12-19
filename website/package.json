@@ -11,7 +11,7 @@
   "dependencies": {
     "@solana/web3.js": "^3.2.1",
     "@tsparticles/react": "^3.0.0",
-    "@tsparticles/slim": "^3.0.0",
+    "@tsparticles/slim": "^4.6.0",
     "bs58": "^6.0.0",
     "clsx": "^2.1.0",
     "framer-motion": "^11.18.2",
