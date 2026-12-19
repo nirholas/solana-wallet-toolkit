@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@solana/web3.js": "^3.2.1",
-    "@tsparticles/react": "^3.0.0",
+    "@tsparticles/react": "^4.6.0",
     "@tsparticles/slim": "^3.0.0",
     "bs58": "^6.0.0",
     "clsx": "^2.1.0",
