@@ -14,7 +14,7 @@
     "@tsparticles/slim": "^3.0.0",
     "bs58": "^6.0.0",
     "clsx": "^2.1.0",
-    "framer-motion": "^11.18.2",
+    "framer-motion": "^15.0.3",
     "lucide-react": "^0.468.0",
     "next": "^15.5.28",
     "react": "^19.1.0",
